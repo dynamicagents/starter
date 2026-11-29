@@ -103,3 +103,41 @@ if (required.some((flag, i) => argv[i] !== flag)) {
 console.log(
   `✓ Dockerfile: sandbox-shim ${shimTag} matches @cloudflare/sandbox, and the daemon starts as the agent`
 );
+
+/**
+ * The image's Node is the one a session's commands, installs and tests actually
+ * run on, and `.nvmrc` is the one CI installs and a developer reads. Drift
+ * between them is the pair this script exists for: both builds pass, the deploy
+ * passes, and what reports it is an agent whose work "passed in the sandbox,
+ * failed in CI". `@dynamicagents/plugins`' daemon subpaths run here rather than
+ * in workerd, so this is also the Node their `@types/node` describes.
+ *
+ * Both halves of the Dockerfile are read, because the tag is what Node the image
+ * gets and the guard is what it refuses to be built with: a tag moved without
+ * the guard leaves a floor that no longer means anything, which is a check
+ * passing on a value nobody chose. Majors only, since `.nvmrc` names a major and
+ * the tag follows it.
+ */
+const requiredMajor = readFileSync(
+  new URL("../.nvmrc", import.meta.url),
+  "utf8"
+).trim();
+const imageTag = /^FROM\s+\S*\bnode:(\S+)/m.exec(dockerfile)?.[1];
+const imageMajor = imageTag?.split(/[.-]/)[0];
+// Not `?.[1]`: a guard this cannot read is a guard that has been rewritten, and
+// reporting "no threshold" is the finding. Silently skipping it is how this pair
+// comes apart again.
+const guard = /if \(m < (\d+)\)/.exec(dockerfile)?.[1];
+if (imageMajor !== requiredMajor || guard !== requiredMajor) {
+  console.error(
+    `Dockerfile: the image is Node ${imageTag ?? "not pinned"} and its guard ` +
+      `refuses below ${guard ?? "no threshold"}, but .nvmrc holds ` +
+      `${requiredMajor}. Set the \`node:\` tag to ${requiredMajor}-trixie-slim ` +
+      `and the guard to \`m < ${requiredMajor}\`; .nvmrc is what CI reads, so it ` +
+      "is the one to follow."
+  );
+  process.exit(1);
+}
+console.log(
+  `✓ Dockerfile: the image is Node ${imageMajor} and refuses anything older, which is what .nvmrc holds`
+);

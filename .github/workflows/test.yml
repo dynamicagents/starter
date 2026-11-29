@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # One source of truth with local dev; `engines` requires >=24.
+          # One source of truth with local dev, and with the floor `engines` names.
           node-version-file: .nvmrc
 
       # From the committed lockfile, never from a sibling checkout.

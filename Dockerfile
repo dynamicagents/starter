@@ -16,10 +16,13 @@
 # run through. Its tag follows the `@cloudflare/sandbox` the plugins install.
 FROM docker.io/cloudflare/sandbox:1.0.3 AS shim
 
-FROM docker.io/node:24-trixie-slim
+FROM docker.io/node:26-trixie-slim
 
-# Node 24 because every repository here pins it and CI runs it: an agent
-# building on another reports "passed in the sandbox, failed in CI".
+# This tag is `.nvmrc`'s major, which is what every repository here pins and what
+# CI installs: an agent building on one Node and CI running another reports
+# "passed in the sandbox, failed in CI". Nothing about a container build or a
+# deploy notices the drift, so `npm run check` does, through
+# `scripts/verify-container-env.mjs`, which reads this line and the guard below.
 #
 # `procps` for `pkill`, which a cancelled command is ended with. `xxd` is its
 # own package on Debian 13 — `vim-common` alone leaves none on PATH — and the
@@ -42,11 +45,16 @@ COPY --from=shim /usr/local/bin/sandbox-shim /usr/local/bin/sandbox-shim
 # pnpm and yarn for a repository that pins one, as `packageManager` does.
 # Named rather than a bare `corepack enable`, which shims `npm` too and puts a
 # network round trip in front of every `npm ci` in a repository with no pin.
-RUN if command -v corepack > /dev/null; then \
-      corepack enable pnpm yarn; \
-    else \
-      echo "corepack is not bundled with this Node build — skipping pnpm/yarn shims"; \
-    fi
+#
+# Corepack is installed rather than assumed: this Node does not bundle it, and a
+# conditional that shrugged when it was missing is a shim that never appears and
+# a session whose `pnpm install` fails on exit 127, long after a green build.
+# Pinned inline rather than taken as a build arg, because every image wants these
+# shims; what varies per image is below. The shims resolve the version a
+# repository pins, downloading it on first use, and with no tty they report that
+# download rather than prompting for it.
+RUN npm i -g --no-fund --no-audit corepack@0.36.0 \
+  && corepack enable pnpm yarn
 
 # Claude Code, for `claude-coordinator`'s image: `CLAUDE_CODE_VERSION` is a
 # build var on that entry in wrangler.jsonc, pinned to the version the
@@ -94,10 +102,22 @@ RUN useradd --create-home --home-dir /home/agent --uid 10001 --user-group \
   && chown agent:agent /workspace
 
 # Fail the build, not the first session, on a missing requirement.
-RUN node -e "const m=Number(process.versions.node.split('.')[0]); if (m < 24) { console.error('this image needs Node >= 24, found ' + process.versions.node); process.exit(1); }" \
+#
+# One `command -v` per name, deliberately, and never one call listing several.
+# `RUN` is `/bin/sh`, which is dash here, and dash's `command -v` takes a single
+# operand: it reports on the first name and ignores the rest, so a call naming
+# four asserted one of them and printed a build log that looked like it had
+# checked all four.
+RUN node -e "const m=Number(process.versions.node.split('.')[0]); if (m < 26) { console.error('this image needs Node >= 26, found ' + process.versions.node); process.exit(1); }" \
   && git --version \
   && rg --version | head -n1 \
-  && command -v setpriv timeout pkill update-ca-certificates \
+  && command -v setpriv \
+  && command -v timeout \
+  && command -v pkill \
+  && command -v update-ca-certificates \
+  && command -v corepack \
+  && command -v pnpm \
+  && command -v yarn \
   && env -C / true \
   && test -x /usr/local/bin/sandbox-shim
 

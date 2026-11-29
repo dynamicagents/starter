@@ -16,10 +16,13 @@
 # run through. Its tag follows the `@cloudflare/sandbox` the plugins install.
 FROM docker.io/cloudflare/sandbox:1.0.3 AS shim
 
-FROM docker.io/node:24-trixie-slim
+FROM docker.io/node:26-trixie-slim
 
-# Node 24 because every repository here pins it and CI runs it: an agent
-# building on another reports "passed in the sandbox, failed in CI".
+# This tag is `.nvmrc`'s major, which is what every repository here pins and what
+# CI installs: an agent building on one Node and CI running another reports
+# "passed in the sandbox, failed in CI". Nothing about a container build or a
+# deploy notices the drift, so `npm run check` does, through
+# `scripts/verify-container-env.mjs`, which reads this line and the guard below.
 #
 # `procps` for `pkill`, which a cancelled command is ended with. `xxd` is its
 # own package on Debian 13 — `vim-common` alone leaves none on PATH — and the
@@ -94,7 +97,7 @@ RUN useradd --create-home --home-dir /home/agent --uid 10001 --user-group \
   && chown agent:agent /workspace
 
 # Fail the build, not the first session, on a missing requirement.
-RUN node -e "const m=Number(process.versions.node.split('.')[0]); if (m < 24) { console.error('this image needs Node >= 24, found ' + process.versions.node); process.exit(1); }" \
+RUN node -e "const m=Number(process.versions.node.split('.')[0]); if (m < 26) { console.error('this image needs Node >= 26, found ' + process.versions.node); process.exit(1); }" \
   && git --version \
   && rg --version | head -n1 \
   && command -v setpriv timeout pkill update-ca-certificates \

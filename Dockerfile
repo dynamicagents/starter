@@ -102,11 +102,22 @@ RUN useradd --create-home --home-dir /home/agent --uid 10001 --user-group \
   && chown agent:agent /workspace
 
 # Fail the build, not the first session, on a missing requirement.
+#
+# One `command -v` per name, deliberately, and never one call listing several.
+# `RUN` is `/bin/sh`, which is dash here, and dash's `command -v` takes a single
+# operand: it reports on the first name and ignores the rest, so a call naming
+# four asserted one of them and printed a build log that looked like it had
+# checked all four.
 RUN node -e "const m=Number(process.versions.node.split('.')[0]); if (m < 26) { console.error('this image needs Node >= 26, found ' + process.versions.node); process.exit(1); }" \
   && git --version \
   && rg --version | head -n1 \
-  && command -v setpriv timeout pkill update-ca-certificates \
-  && command -v corepack pnpm yarn \
+  && command -v setpriv \
+  && command -v timeout \
+  && command -v pkill \
+  && command -v update-ca-certificates \
+  && command -v corepack \
+  && command -v pnpm \
+  && command -v yarn \
   && env -C / true \
   && test -x /usr/local/bin/sandbox-shim
 

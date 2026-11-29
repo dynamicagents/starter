@@ -45,11 +45,16 @@ COPY --from=shim /usr/local/bin/sandbox-shim /usr/local/bin/sandbox-shim
 # pnpm and yarn for a repository that pins one, as `packageManager` does.
 # Named rather than a bare `corepack enable`, which shims `npm` too and puts a
 # network round trip in front of every `npm ci` in a repository with no pin.
-RUN if command -v corepack > /dev/null; then \
-      corepack enable pnpm yarn; \
-    else \
-      echo "corepack is not bundled with this Node build — skipping pnpm/yarn shims"; \
-    fi
+#
+# Corepack is installed rather than assumed: this Node does not bundle it, and a
+# conditional that shrugged when it was missing is a shim that never appears and
+# a session whose `pnpm install` fails on exit 127, long after a green build.
+# Pinned inline rather than taken as a build arg, because every image wants these
+# shims; what varies per image is below. The shims resolve the version a
+# repository pins, downloading it on first use, and with no tty they report that
+# download rather than prompting for it.
+RUN npm i -g --no-fund --no-audit corepack@0.36.0 \
+  && corepack enable pnpm yarn
 
 # Claude Code, for `claude-coordinator`'s image: `CLAUDE_CODE_VERSION` is a
 # build var on that entry in wrangler.jsonc, pinned to the version the
@@ -101,6 +106,7 @@ RUN node -e "const m=Number(process.versions.node.split('.')[0]); if (m < 26) { 
   && git --version \
   && rg --version | head -n1 \
   && command -v setpriv timeout pkill update-ca-certificates \
+  && command -v corepack pnpm yarn \
   && env -C / true \
   && test -x /usr/local/bin/sandbox-shim
 

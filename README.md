@@ -1,14 +1,13 @@
-# da-starter
+# coding-agents
 
-**The reference deployment of the Dynamic Agents train.**
+**Looping AI's coding agents, running at `agents.loopingai.org`.**
 
 Zero-trust A2A, a durable task lifecycle, delegation to sub-agents, and one
 continuous, searchable conversation per caller — composed into one Worker on
-Cloudflare and running at `agents.loopingai.org`, which follows this repo's `main`.
+Cloudflare, which follows this repo's `main`. The Worker is named `da-starter`.
 
-To start a project of your own, run **`npm create dynamicagents`**, which scaffolds
-gates, leaders and agents on the same framework. Read this repo to see what those
-pieces look like once they are wired together and deployed.
+This is Looping AI's own deployment, not a template. To build on the same framework,
+run **`npm create dynamicagents`**, which scaffolds gates, leaders and agents of your own.
 
 It mounts **several agents in one Worker**, and adding or removing a capability is a
 single line. Almost none of it is framework: the turn is `@cloudflare/think`'s, and
@@ -16,11 +15,10 @@ the A2A task around it and delegation to sub-agents live in `@dynamicagents/core
 what is here is only the part that is yours to write — each agent's plugins, soul,
 manifest and sub-agents, and the config and copy they share.
 
-> The rest of the train:
+> Built on Dynamic Agents:
 > [`@dynamicagents/core`](https://github.com/dynamicagents/core) (the mandatory foundation) ·
 > [`@dynamicagents/plugins`](https://github.com/dynamicagents/plugins) (optional capabilities) ·
-> [`create-dynamicagents`](https://github.com/dynamicagents/create-dynamicagents) (the scaffolding CLI) ·
-> **`da-starter`** (this — the deployment that composes them).
+> [`create-dynamicagents`](https://github.com/dynamicagents/create-dynamicagents) (the scaffolding CLI).
 
 ---
 

@@ -13,3 +13,7 @@ wrangler.test.json
 # AGENTS.md, which CLAUDE.md points at, is still checked.
 CLAUDE.md
 .claude/
+
+# Skills installed from dynamicagents/dev-skills (see skills-lock.json). They keep
+# their source's formatting, and `npx skills update` overwrites any edit here.
+.agents/

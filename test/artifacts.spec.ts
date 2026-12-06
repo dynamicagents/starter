@@ -162,8 +162,7 @@ describe("a sub-agent's notes reach the thread as one link", () => {
       identity: {
         key: `transcript:${crypto.randomUUID()}`,
         name: "Spec Caller",
-        kind: "custom",
-        workspaceId: 1
+        kind: "custom"
       }
     });
     using _ = harness.interceptGatekeeper();

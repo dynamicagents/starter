@@ -27,7 +27,7 @@ function setup(label: string) {
     worker,
     env: testEnv,
     tenant: "claude-coordinator",
-    identity: { key, name: "Spec Caller", kind: "custom", workspaceId: 1 }
+    identity: { key, name: "Spec Caller", kind: "custom" }
   });
   // Named by the caller's **scope** and never by the identity key, which is one
   // half of it: the edge routes a turn to the scope, so a spec that opens a plan

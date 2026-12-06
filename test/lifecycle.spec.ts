@@ -41,8 +41,7 @@ function harnessFor(tenant: string, label: string): AgentHarness {
     identity: {
       key: `${tenant}:${label}:${crypto.randomUUID()}`,
       name: "Spec Caller",
-      kind: "custom",
-      workspaceId: 1
+      kind: "custom"
     }
   });
 }

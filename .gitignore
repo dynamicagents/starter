@@ -160,8 +160,10 @@ secrets
 .env.test
 !.env.test.example
 
-# Agents
-.claude
+# Agents: local settings stay out, while the skill links in .claude/skills/ are
+# committed, so a clone carries the skills .agents/skills/ holds.
+.claude/*
+!.claude/skills/
 
 # Bundle-isolation check scratch (scripts/verify-isolation.mjs)
 .isolation-check/

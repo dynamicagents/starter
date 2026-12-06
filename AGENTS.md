@@ -1,20 +1,20 @@
-# AGENTS.md — working in `da-starter`
+# AGENTS.md — working in `coding-agents`
 
-This is the reference deployment of the train. It composes
+This is Looping AI's coding agents: a deployment that composes
 [`@dynamicagents/core`](https://github.com/dynamicagents/core) (the mandatory
 foundation) and
 [`@dynamicagents/plugins`](https://github.com/dynamicagents/plugins) (optional
-capabilities) into a deployable Worker, and `agents.loopingai.org` runs from its
-`main`. A project of your own starts at `npm create dynamicagents`.
+capabilities) into one Worker, and `agents.loopingai.org` runs from its `main`.
+The Worker is still named `da-starter`. It is not a template: a project of your
+own starts at `npm create dynamicagents`.
 
-**Read this with the workspace's `AGENTS.md`.** This file is what is specific to
-starter. The rules that span the train live one level up, in
+**The framework lives elsewhere.** core and plugins are developed in
 [`dev-agents`](https://github.com/dynamicagents/dev-agents/blob/main/AGENTS.md),
-the workspace these repositories are submodules of: where a change goes, how a
-release reaches npm, how a pull request and an issue are handled, and the house
-rules for prose and comments. Consult it as the general reference rather than
-assuming this file is all of it, because a session started inside this repository
-may never be shown it: each submodule is its own repository root.
+the Dynamic Agents workspace. Its `AGENTS.md` holds the rules that span those
+packages: where a change goes, how a release reaches npm, and the house rules for
+prose and comments. A change this repository needs from core or plugins is made
+there and released, and only then taken here from npm. This repository's own pull
+requests follow the `pull-requests` skill in `.agents/skills/`.
 
 The single most useful thing to know: **almost nothing here is framework.** The
 turn is `@cloudflare/think`'s; the A2A task, the workflow that runs its steps,
@@ -143,7 +143,7 @@ and gives it its own copy of every peer. Two copies of `agents` in one Worker bu
 breaks the `Session` / `SessionMessage` types and every `instanceof`, at runtime
 rather than at the type level.
 
-A contract change is a three-repo publish train (core → plugins → starter), so one
+A contract change is a three-repo publish train (core → plugins → this repository), so one
 repo is always briefly behind. `PLUGIN_CONTRACT_VERSION` is asserted at DO start so
 a skew fails with a sentence naming the plugin rather than a structural-type error
 several frames away.
@@ -246,6 +246,6 @@ second review happens only when a person requests one by hand.
 
 So **never wait for a second review**: once Copilot's review has landed, answer
 it and hand over, because polling for another waits on something that will not
-come. Never request one either, since every review is billed. The workspace's
-AGENTS.md, under "Pull requests", has how to tell a review has landed and how to
-answer it.
+come. Never request one either, since every review is billed. The
+`pull-requests` skill, in `.agents/skills/pull-requests/`, has how to tell a review
+has landed and how to answer it.

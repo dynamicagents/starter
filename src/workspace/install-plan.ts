@@ -22,7 +22,7 @@ import {
  *
  * ```ts
  * overrides: {
- *   "dynamicagents/slack-gatekeeper": "npm ci --no-audit --no-fund && npm run build"
+ *   "Looping-AI/slack-gate": "npm ci --no-audit --no-fund && npm run build"
  * }
  * ```
  *

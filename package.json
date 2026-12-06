@@ -1,14 +1,14 @@
 {
-  "name": "starter",
+  "name": "coding-agents",
   "version": "0.1.0",
   "private": true,
-  "description": "A working, deployable Dynamic Agent on Cloudflare Workers. Example agents mounted in one Worker, on @dynamicagents/core and @dynamicagents/plugins.",
+  "description": "Looping AI's coding agents on Cloudflare Workers, running at agents.loopingai.org: several agents mounted in one Worker, on @dynamicagents/core and @dynamicagents/plugins.",
   "license": "Apache-2.0",
-  "author": "Dynamic Agents",
-  "homepage": "https://github.com/dynamicagents/starter#readme",
+  "author": "Looping AI",
+  "homepage": "https://github.com/Looping-AI/coding-agents#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dynamicagents/starter.git"
+    "url": "git+https://github.com/Looping-AI/coding-agents.git"
   },
   "type": "module",
   "scripts": {

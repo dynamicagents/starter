@@ -1,8 +1,8 @@
 {
   "skills": {
     "pull-requests": {
-      "commit": "503a2f1f4346fc4bc52080fb8ad9eb1ebaa5d737",
-      "computedHash": "efcca01ee61108df314a360153b8c9e21b65e6b2d34a3605dd11cdd4631570c9",
+      "commit": "c24ba66e7aca32c1c10d1fb3076bb1b8f8fc86db",
+      "computedHash": "6a7e577e7a8d61e419c036241d5a0cae049583ae0742e37c3d4c832ef953075e",
       "skillPath": "skills/pull-requests/SKILL.md",
       "source": "dynamicagents/dev-skills",
       "sourceType": "github"

@@ -23,16 +23,26 @@ export const jsonLines = (text) =>
     .filter((line) => line.trim() !== "")
     .map((line) => JSON.parse(line));
 
+/** GitHub's host, or `ssh.github.com`, where it serves SSH on port 443 too. */
+const GITHUB_HOST = String.raw`(?:ssh\.)?github\.com`;
+
+/**
+ * A GitHub remote, up to its owner: a url with any scheme git reaches GitHub by, an
+ * optional user and an optional port, or the scp-like `[user@]host:path`, which has no
+ * port. A hostname is case-insensitive, so the match is too.
+ */
+const GITHUB_REMOTE = new RegExp(
+  String.raw`^(?:(?:https?|ssh|git|git\+ssh|ssh\+git):\/\/(?:[^@/]+@)?${GITHUB_HOST}(?::\d+)?\/` +
+    String.raw`|(?:[^@/:]+@)?${GITHUB_HOST}:)([A-Za-z0-9-]+)\/`,
+  "i"
+);
+
 /**
  * The owner in a GitHub remote url, in any spelling git accepts for one, or null for a
  * url that is not GitHub's. `git remote get-url` applies `insteadOf`, so an HTTPS url
- * arrives here as `git@github.com:` wherever SSH is somebody's local preference. A hostname
- * is case-insensitive, so the match is too.
+ * arrives here as `git@github.com:` wherever SSH is somebody's local preference.
  */
-export const githubOwner = (url) =>
-  /^(?:(?:https?|ssh|git):\/\/(?:[^@/]+@)?github\.com(?::\d+)?\/|[^@/:]+@github\.com:)([A-Za-z0-9-]+)\//i.exec(
-    url ?? ""
-  )?.[1] ?? null;
+export const githubOwner = (url) => GITHUB_REMOTE.exec(url ?? "")?.[1] ?? null;
 
 /** The owner of the repository the script is run from, by its `origin`, or null. */
 const originOwner = () => {

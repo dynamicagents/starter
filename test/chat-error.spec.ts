@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { ChatErrorClassification } from "@cloudflare/think";
-import { StepAgent } from "@dynamicagents/core/agent";
-import { SubAgent } from "@dynamicagents/core/subagent";
+import { StepAgent } from "@dynamicagents/agents-core/agent";
+import { SubAgent } from "@dynamicagents/agents-core/subagent";
 import * as worker from "@/index";
 import { transientChatError } from "@/model";
 

@@ -1,14 +1,17 @@
-import { scratch, DEFAULT_SCRATCH_DIR } from "@dynamicagents/plugins/scratch";
-import type { AgentPlugin } from "@dynamicagents/core";
-import type { sandboxExec } from "@dynamicagents/plugins/sandbox";
+import {
+  scratch,
+  DEFAULT_SCRATCH_DIR
+} from "@dynamicagents/agents-plugins/scratch";
+import type { AgentPlugin } from "@dynamicagents/agents-core";
+import type { sandboxExec } from "@dynamicagents/agents-plugins/sandbox";
 import type { ActiveRepo } from "./active-repo";
 
 /**
  * How *this* Worker addresses a scratchpad.
  *
- * `@dynamicagents/plugins/scratch` owns what a scratchpad is — a git repository
- * with no remote, its empty initial commit, the reset, the words the model
- * reads. None of that is specific to this deployment.
+ * `@dynamicagents/agents-plugins/scratch` owns what a scratchpad is — a git
+ * repository with no remote, its empty initial commit, the reset, the words the
+ * model reads. None of that is specific to this deployment.
  *
  * What is here is the half the plugin cannot have: **which Durable Object a
  * scratchpad lives in, and what records that it exists.** Both go through the
@@ -25,7 +28,7 @@ import type { ActiveRepo } from "./active-repo";
  * with the `owner/repo` strings in {@link ActiveRepo}, so a sentinel a caller
  * could clone is a sentinel a caller could collide with — the same reasoning that
  * spells the pre-selection window `<unassigned>` — see `sandboxName` in
- * `@dynamicagents/plugins/sandbox`.
+ * `@dynamicagents/agents-plugins/sandbox`.
  */
 export const SCRATCH_REPO = "<scratch>";
 

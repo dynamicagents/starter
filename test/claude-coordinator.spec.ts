@@ -2,27 +2,30 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { runInDurableObject } from "cloudflare:test";
 import type { TurnConfig, TurnContext } from "@cloudflare/think";
-import type { PluginContext } from "@dynamicagents/core";
-import { makeDoHelpers } from "@dynamicagents/core/testing";
-import { askUserInputSchema, MAX_ASK_OPTIONS } from "@dynamicagents/core/agent";
+import type { PluginContext } from "@dynamicagents/agents-core";
+import { makeDoHelpers } from "@dynamicagents/agents-core/testing";
+import {
+  askUserInputSchema,
+  MAX_ASK_OPTIONS
+} from "@dynamicagents/agents-core/agent";
 import {
   credentialPool,
   type CredentialState
-} from "@dynamicagents/plugins/claude-code";
-import { GITHUB_TOKEN_PLACEHOLDER } from "@dynamicagents/plugins/repo-github";
+} from "@dynamicagents/agents-plugins/claude-code";
+import { GITHUB_TOKEN_PLACEHOLDER } from "@dynamicagents/agents-plugins/repo-github";
 import {
   egressPlan,
   sandboxEgress,
   sandboxName,
   SANDBOX_RUNTIME_KEY
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 import type { AgentToolLifecycleResult, AgentToolRunInfo } from "agents";
 import type { ContextConfig } from "agents/context";
 import { ClaudeCoordinatorSandbox } from "@/index";
 import {
   ARTIFACT_RETENTION_MS,
   requireArtifactsStub
-} from "@dynamicagents/core/artifacts";
+} from "@dynamicagents/agents-core/artifacts";
 import {
   ClaudeCoordinatorDiscoveryChild,
   ClaudeCoordinatorPlannerChild,
@@ -109,14 +112,14 @@ import {
   type KeptWork,
   type SessionPlace,
   type SubtaskWorkspaces
-} from "@dynamicagents/plugins/worktrees";
+} from "@dynamicagents/agents-plugins/worktrees";
 
 /**
  * `claude-coordinator`'s wiring, pinned.
  *
- * The division of labour between this file and `@dynamicagents/plugins` is worth
- * stating, because it is what keeps both suites small. The *machine* — the
- * session as a model, the drain, the cursor, the credential pool — is
+ * The division of labour between this file and `@dynamicagents/agents-plugins`
+ * is worth stating, because it is what keeps both suites small. The *machine* —
+ * the session as a model, the drain, the cursor, the credential pool — is
  * specified in the package, against fakes, with no container in sight. What is
  * asserted here is the **seam**: that this agent hands that machine the right
  * things, and that the paths where it cannot are the ones that fail with a
@@ -2908,10 +2911,10 @@ describe("how hard this deployment asks a session to think", () => {
 /**
  * What this agent hands the pool — not what the pool does with it.
  *
- * The rotation itself is specified in `@dynamicagents/plugins` against fakes.
- * What only this side can get wrong is the array: the order, which is priority
- * because the egress gateway spends entry 0 first, and the empty entry an unset
- * secret produces, which would otherwise be sent as a bare `Bearer `.
+ * The rotation itself is specified in `@dynamicagents/agents-plugins` against
+ * fakes. What only this side can get wrong is the array: the order, which is
+ * priority because the egress gateway spends entry 0 first, and the empty entry
+ * an unset secret produces, which would otherwise be sent as a bare `Bearer `.
  */
 describe("claude-coordinator's credential pool", () => {
   it("hands over every configured credential, in declared order", () => {

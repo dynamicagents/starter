@@ -24,7 +24,7 @@ const pins = [...wrangler.matchAll(/"CLAUDE_CODE_VERSION":\s*"([^"]*)"/g)].map(
   (match) => match[1]
 );
 const verifiedModule = new URL(
-  "../node_modules/@dynamicagents/plugins/dist/claude-code/verified.js",
+  "../node_modules/@dynamicagents/agents-plugins/dist/claude-code/verified.js",
   import.meta.url
 );
 const verified = existsSync(verifiedModule)
@@ -33,7 +33,7 @@ const verified = existsSync(verifiedModule)
 
 if (!verified) {
   console.error(
-    "@dynamicagents/plugins names no verified Claude Code version — install one " +
+    "@dynamicagents/agents-plugins names no verified Claude Code version — install one " +
       "that exports VERIFIED_CLAUDE_CODE_VERSION from its claude-code subpath."
   );
   process.exit(1);
@@ -56,8 +56,9 @@ console.log(
  * `sandbox-shim` is `@cloudflare/sandbox`'s, which the Worker's `Files` and
  * `DirectoryBackup` drive, so its donor image is the installed version. And the
  * daemon refuses to start unless the image starts it as the agent holding its
- * one capability — the entrypoint `@dynamicagents/plugins/sandbox`'s README
- * gives — which a container would report only as a sandbox that never starts.
+ * one capability — the entrypoint `@dynamicagents/agents-plugins/sandbox`'s
+ * README gives — which a container would report only as a sandbox that never
+ * starts.
  */
 const dockerfile = readFileSync(
   new URL("../Dockerfile", import.meta.url),
@@ -109,8 +110,9 @@ console.log(
  * run on, and `.nvmrc` is the one CI installs and a developer reads. Drift
  * between them is the pair this script exists for: both builds pass, the deploy
  * passes, and what reports it is an agent whose work "passed in the sandbox,
- * failed in CI". `@dynamicagents/plugins`' daemon subpaths run here rather than
- * in workerd, so this is also the Node their `@types/node` describes.
+ * failed in CI". `@dynamicagents/agents-plugins`' daemon subpaths run here
+ * rather than in workerd, so this is also the Node their `@types/node`
+ * describes.
  *
  * Both halves of the Dockerfile are read, because the tag is what Node the image
  * gets and the guard is what it refuses to be built with: a tag moved without

@@ -5,14 +5,14 @@ import {
   assemblePlugins,
   definePlugin,
   type SubAgentSpec
-} from "@dynamicagents/core";
+} from "@dynamicagents/agents-core";
 import { GenericChild } from "@/agents/generic/children";
 import { CodingChild } from "@/agents/coding/children";
 import {
   ClaudeCoordinatorPlannerChild,
   ClaudeCoordinatorWriterChild
 } from "@/agents/claude-coordinator/children";
-import { resolveInstallCommand } from "@dynamicagents/plugins/sandbox";
+import { resolveInstallCommand } from "@dynamicagents/agents-plugins/sandbox";
 import { CODING, CLAUDE_COORDINATOR, GENERIC } from "@/config";
 import { INSTALL_PLAN } from "@/workspace/install-plan";
 

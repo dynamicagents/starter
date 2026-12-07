@@ -761,7 +761,8 @@ async function cmdWf(args) {
 }
 
 // `cf ai` flags that match one of the AI Gateway metadata keys core stamps on
-// every model call — see `gatewayLogFields` in `@dynamicagents/core/model`.
+// every model call — see `gatewayLogFields` in
+// `@dynamicagents/agents-core/model`.
 const AI_METADATA_FLAGS = ["task", "agent", "phase", "subagent"];
 
 // Past this many matches `--all` refuses rather than paging for minutes.

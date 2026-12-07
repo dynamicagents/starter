@@ -15,8 +15,8 @@
  * into the graph — not on string matching. A string search answers "does this
  * word appear", which a comment or a coincidence can satisfy; the metafile
  * answers "did this module get pulled in", which is the actual question. A single
- * convenience re-export added to `@dynamicagents/plugins` six months from now would
- * silently defeat a grep and cannot defeat this.
+ * convenience re-export added to `@dynamicagents/agents-plugins` six months
+ * from now would silently defeat a grep and cannot defeat this.
  *
  * It also enforces a **size ceiling** per agent. Not for its own sake: bundle
  * growth is the observable symptom of the subpath-export discipline rotting, and
@@ -29,7 +29,7 @@ import { builtinModules } from "node:module";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const plugin = (name) => `@dynamicagents/plugins/dist/${name}/`;
+const plugin = (name) => `@dynamicagents/agents-plugins/dist/${name}/`;
 
 /**
  * One agent, its entry points, and what must not be in its graph.
@@ -98,13 +98,13 @@ const AGENTS = [
       "src/agents/coding/sandbox.ts",
       "src/agents/coding/egress.ts"
     ],
-    // Both coders share one sandbox base, from `@dynamicagents/plugins/sandbox`,
-    // and the whole point of that base is that it knows nothing about Claude
-    // Code: each host's egress is a rule the plugin that needs it exports, and
-    // only `claude-coordinator`'s list names Claude Code's. If this ever fails,
-    // the shared base has grown an import that belongs in a plugin — which
-    // would also put an Anthropic credential path in an agent that has no
-    // business with one.
+    // Both coders share one sandbox base, from
+    // `@dynamicagents/agents-plugins/sandbox`, and the whole point of that base
+    // is that it knows nothing about Claude Code: each host's egress is a rule
+    // the plugin that needs it exports, and only `claude-coordinator`'s list
+    // names Claude Code's. If this ever fails, the shared base has grown an
+    // import that belongs in a plugin — which would also put an Anthropic
+    // credential path in an agent that has no business with one.
     //
     // `/worktrees` is the coordinator's writing sessions' and only theirs: this
     // agent installs `/repo-github`, which it builds on, and must not carry it.
@@ -268,7 +268,7 @@ function fmt(n) {
 if (leakFailed) {
   console.error(
     "\nA plugin reached an agent that does not install it. Nothing in core " +
-      "imports a plugin and `@dynamicagents/plugins` has no root barrel, so this is " +
+      "imports a plugin and `@dynamicagents/agents-plugins` has no root barrel, so this is " +
       "almost always one agent importing another agent's module — follow the " +
       "`via` lines. Anything genuinely shared between agents belongs in " +
       "src/workspace/, src/config.ts, src/copy.ts or src/model.ts, never in a sibling's directory."

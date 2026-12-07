@@ -4,7 +4,7 @@ import {
   type PipelineResult,
   type TaskParams,
   type TaskStep
-} from "@dynamicagents/core/workflow";
+} from "@dynamicagents/agents-core/workflow";
 import { TASK_RECONCILE } from "@/config";
 
 /**

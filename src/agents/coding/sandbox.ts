@@ -1,7 +1,7 @@
 import {
   SandboxObjectBase,
   type SandboxObjectConfig
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 import { SANDBOX_ADAPTER, SANDBOX_INSTANCE } from "@/config";
 import { INSTALL_PLAN } from "@/workspace/install-plan";
 import { sandboxConfigFor } from "@/workspace/container";
@@ -12,9 +12,9 @@ import { CODING_EGRESS } from "./egress";
  * repository, whose disk is the checkout the parent and its `code` sub-agents
  * share.
  *
- * Everything a sandbox does is `@dynamicagents/plugins/sandbox`'s; the config
- * below is this agent's. It runs no session — the image's daemon has one, and
- * nothing here submits to it — but it is the same image as
+ * Everything a sandbox does is `@dynamicagents/agents-plugins/sandbox`'s; the
+ * config below is this agent's. It runs no session — the image's daemon has
+ * one, and nothing here submits to it — but it is the same image as
  * `claude-coordinator`'s, so a checkout and its install behave alike in both.
  *
  * A class of its own rather than the shared base bound directly, because a

@@ -1,10 +1,10 @@
-import { restrictTools, type AgentPlugin } from "@dynamicagents/core";
+import { restrictTools, type AgentPlugin } from "@dynamicagents/agents-core";
 import {
   computer,
   type SandboxComputerConfig
-} from "@dynamicagents/plugins/computer";
-import { repo } from "@dynamicagents/plugins/repo-github";
-import { browser } from "@dynamicagents/plugins/browser";
+} from "@dynamicagents/agents-plugins/computer";
+import { repo } from "@dynamicagents/agents-plugins/repo-github";
+import { browser } from "@dynamicagents/agents-plugins/browser";
 import type { ActiveRepo } from "@/workspace/active-repo";
 import {
   parentWorkspaceContext,
@@ -19,9 +19,10 @@ import { hostScratch } from "@/workspace/scratch";
  * The one file you edit to add or remove a capability for this agent.
  *
  * Delete a line and that module leaves the bundle entirely. Nothing in core
- * imports a plugin, and `@dynamicagents/plugins` has no root barrel — the bare
- * specifier does not resolve — so the guarantee is structural rather than a
- * tree-shaker's opinion. `npm run verify:isolation` asserts it on the built graph.
+ * imports a plugin, and `@dynamicagents/agents-plugins` has no root barrel —
+ * the bare specifier does not resolve — so the guarantee is structural rather
+ * than a tree-shaker's opinion. `npm run verify:isolation` asserts it on the
+ * built graph.
  *
  * ## Two lists, because the parent and its sub-agent are not the same agent
  *

@@ -1,4 +1,4 @@
-import type { AgentManifest } from "@dynamicagents/core/a2a";
+import type { AgentManifest } from "@dynamicagents/agents-core/a2a";
 
 /**
  * The transport-independent half of this agent's AgentCard. `buildBaseCard` adds

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
-import type { PluginContext } from "@dynamicagents/core";
-import { sandboxName } from "@dynamicagents/plugins/sandbox";
-import { SCRATCH_OPEN_TOOL } from "@dynamicagents/plugins/scratch";
+import type { PluginContext } from "@dynamicagents/agents-core";
+import { sandboxName } from "@dynamicagents/agents-plugins/sandbox";
+import { SCRATCH_OPEN_TOOL } from "@dynamicagents/agents-plugins/scratch";
 import type { ActiveCheckout, ActiveRepo } from "@/workspace/active-repo";
 import { hostScratch, SCRATCH_DIR, SCRATCH_REPO } from "@/workspace/scratch";
 
@@ -11,9 +11,9 @@ import { hostScratch, SCRATCH_DIR, SCRATCH_REPO } from "@/workspace/scratch";
  *
  * What a scratchpad is — the `git init`, the empty initial commit, the reset,
  * the unreachable-container seam, the words the model reads — belongs to
- * `@dynamicagents/plugins/scratch` and is specified there, against a fake shell.
- * Re-asserting it here would be testing somebody else's package through two
- * layers of ours.
+ * `@dynamicagents/agents-plugins/scratch` and is specified there, against a
+ * fake shell. Re-asserting it here would be testing somebody else's package
+ * through two layers of ours.
  *
  * What is left is the part the plugin cannot know and this file exists for:
  * **which Durable Object a scratchpad lands in, and what records that it

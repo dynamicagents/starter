@@ -1,7 +1,7 @@
 import {
   DEFAULT_INSTALL_PLAN,
   type InstallPlan
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 
 /**
  * How **this deployment** installs dependencies — the one file to edit when a

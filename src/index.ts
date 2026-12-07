@@ -1,5 +1,8 @@
-import { createA2AWorker } from "@dynamicagents/core/worker";
-import { Artifacts, handleArtifactRoute } from "@dynamicagents/core/artifacts";
+import { createA2AWorker } from "@dynamicagents/agents-core/worker";
+import {
+  Artifacts,
+  handleArtifactRoute
+} from "@dynamicagents/agents-core/artifacts";
 
 import { hostManifest } from "./host-manifest";
 import { generic } from "./agents/generic/definition";
@@ -23,9 +26,9 @@ export { CodingAgent } from "./agents/coding/agent";
 export { CodingChild } from "./agents/coding/children";
 
 // The sandboxes: a Durable Object driving one container whose disk is the
-// checkout, through `@dynamicagents/plugins/sandbox`. One class per agent that
-// has one — a namespace is keyed by class name, so a shared class would put
-// both agents' checkouts in one namespace.
+// checkout, through `@dynamicagents/agents-plugins/sandbox`. One class per
+// agent that has one — a namespace is keyed by class name, so a shared class
+// would put both agents' checkouts in one namespace.
 export { CodingSandbox } from "./agents/coding/sandbox";
 export { ClaudeCoordinatorSandbox } from "./agents/claude-coordinator/sandbox";
 
@@ -37,7 +40,7 @@ export { ClaudeCoordinatorEgress } from "./agents/claude-coordinator/egress";
 // `@cloudflare/sandbox`'s, and not optional: a sandbox backs its checkouts up to
 // R2 through `ctx.exports.DirectoryBackupGateway`, so nothing names it and
 // every image change would lose unpushed work without it.
-export { DirectoryBackupGateway } from "@dynamicagents/plugins/sandbox";
+export { DirectoryBackupGateway } from "@dynamicagents/agents-plugins/sandbox";
 
 // Core's own class, shipped whole and re-exported unmodified — there is nothing
 // here to subclass, and a namespace is keyed by the class name, so this export

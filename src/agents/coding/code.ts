@@ -1,8 +1,8 @@
-import type { SubAgentSpec } from "@dynamicagents/core";
+import type { SubAgentSpec } from "@dynamicagents/agents-core";
 import {
   SANDBOX_RUNTIME_KEY,
   sandboxName
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 import { z } from "zod";
 import { activeRepo } from "@/workspace/active-repo";
 

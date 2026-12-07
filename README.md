@@ -11,13 +11,13 @@ run **`npm create dynamicagents`**, which scaffolds gates, leaders and agents of
 
 It mounts **several agents in one Worker**, and adding or removing a capability is a
 single line. Almost none of it is framework: the turn is `@cloudflare/think`'s, and
-the A2A task around it and delegation to sub-agents live in `@dynamicagents/core`, so
+the A2A task around it and delegation to sub-agents live in `@dynamicagents/agents-core`, so
 what is here is only the part that is yours to write — each agent's plugins, soul,
 manifest and sub-agents, and the config and copy they share.
 
 > Built on Dynamic Agents:
-> [`@dynamicagents/core`](https://github.com/dynamicagents/core) (the mandatory foundation) ·
-> [`@dynamicagents/plugins`](https://github.com/dynamicagents/plugins) (optional capabilities) ·
+> [`@dynamicagents/agents-core`](https://github.com/dynamicagents/agents-core) (the mandatory foundation) ·
+> [`@dynamicagents/agents-plugins`](https://github.com/dynamicagents/agents-plugins) (optional capabilities) ·
 > [`create-dynamicagents`](https://github.com/dynamicagents/create-dynamicagents) (the scaffolding CLI).
 
 ---
@@ -200,7 +200,7 @@ request body, and a token minted for one agent would work against any sibling.
 | [`claude-coordinator/`](src/agents/claude-coordinator/) | Coordinates Claude Code sessions in the container, which build the change, open its pull request and answer its review | **Proves a sub-agent need not be a model loop at all** — its model is the session itself |
 
 Each is a task host, a pipeline and a step agent, all three from
-[`@dynamicagents/core`](https://github.com/dynamicagents/core): the host owns the A2A
+[`@dynamicagents/agents-core`](https://github.com/dynamicagents/agents-core): the host owns the A2A
 task, the pipeline runs it as steps, and the step agent — on `@cloudflare/think` —
 runs a step's job. Each is a one-step pipeline. A sub-agent that may run past the
 fifteen minutes a turn can last runs **in the background**: the job stays open, and its
@@ -217,7 +217,7 @@ all three and goes straight to `claude_code`.
 1. **`claude_code_plan`** runs a Claude Code session in a worktree of its own, in Claude
    Code's plan mode — it reads, and changes nothing — which answers through
    `--json-schema`: a title, the plan, and a short account for the agent. The plan is
-   filed as an [artifact](https://github.com/dynamicagents/core) — a page anyone with its
+   filed as an [artifact](https://github.com/dynamicagents/agents-core) — a page anyone with its
    link can read, kept 30 days — and the agent gets its **id**, never its text. Called
    again with the id, the session that wrote the plan revises it on the same page.
 2. **`ask_user`** with the plan's id asks the caller to approve it, with its link:
@@ -274,7 +274,7 @@ the container. A `claude-coordinator` session is one `claude -p` process — its
 its own tools, its own context management — so its sub-agent's model is
 `claudeCodeModel`, which runs the session, rather than a model call. Their
 sandboxes are two thin subclasses of `SandboxObjectBase` from
-`@dynamicagents/plugins/sandbox`, differing in their config and in what their egress
+`@dynamicagents/agents-plugins/sandbox`, differing in their config and in what their egress
 lets through.
 
 That egress is the whole reason `claude-coordinator` exists. An Anthropic
@@ -333,7 +333,7 @@ beside the checkout. The object keeps the durable record: each session, its tran
 the CLI's own files to resume it from. The checkout's own files never cross into it, so
 reading one means asking the container. A reset of the object leaves the container
 running, and the object reattaches. The mechanism is in
-`@dynamicagents/plugins/sandbox`'s README.
+`@dynamicagents/agents-plugins/sandbox`'s README.
 
 A container nobody uses is backed up to R2 and stopped minutes after its last use, and
 its next start is a snapshot of its disk: the checkout, the dependencies, and any commit
@@ -389,7 +389,7 @@ them. An agent whose files live in a container says so itself, next to its plugi
 override workspace = computerWorkspace(this.#place);
 ```
 
-Nothing in core imports a plugin, and `@dynamicagents/plugins` has no root barrel — the bare
+Nothing in core imports a plugin, and `@dynamicagents/agents-plugins` has no root barrel — the bare
 specifier does not resolve — so the guarantee is structural rather than a tree-shaker's
 opinion. `npm run verify:isolation` asserts it on the built module graph.
 
@@ -406,9 +406,9 @@ A plugin is not a package; it is an object satisfying a contract, declared with
 `definePlugin`. A sub-agent is the same: a `SubAgentSpec` bound to a `SubAgent` class.
 [`src/agents/generic/children.ts`](src/agents/generic/children.ts) binds one this repo
 writes — the `general` catch-all — and it is indistinguishable at the seam from the Claude
-Code specs `@dynamicagents/plugins` publishes.
+Code specs `@dynamicagents/agents-plugins` publishes.
 
-It is also _why_ there is no `@dynamicagents/plugins/general`: a spec must declare its soul,
+It is also _why_ there is no `@dynamicagents/agents-plugins/general`: a spec must declare its soul,
 and core refuses to lend one, so that no run ever executes under an identity nobody chose.
 That identity is yours to write.
 
@@ -536,7 +536,7 @@ npm run cf -- help
 ## Local development across the three repos
 
 ```bash
-npm run link:local    # npm pack + tarball install from ../core, ../plugins
+npm run link:local    # npm pack + tarball install from ../agents-core, ../agents-plugins
 ```
 
 `npm pack` + tarball, deliberately — **not `npm link`**, which symlinks the checkout and

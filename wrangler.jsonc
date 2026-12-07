@@ -119,9 +119,10 @@
   // output.
   "containers": [
     // The sandboxes: one container per caller per repository, whose disk is
-    // the checkout. Started by their object through `@dynamicagents/plugins/sandbox`,
-    // at `SANDBOX_INSTANCE` and `CLAUDE_COORDINATOR_SANDBOX_INSTANCE`. A new
-    // image reaches a sandbox at its next start; a running one keeps its own.
+    // the checkout. Started by their object through
+    // `@dynamicagents/agents-plugins/sandbox`, at `SANDBOX_INSTANCE` and
+    // `CLAUDE_COORDINATOR_SANDBOX_INSTANCE`. A new image reaches a sandbox at
+    // its next start; a running one keeps its own.
     {
       "class_name": "CodingSandbox",
       "scheduling_policy": "durable_object",
@@ -153,13 +154,14 @@
   // included, which have no remote. A start on a new image drops the
   // container's snapshot, and this is what brings unpushed work back.
   // `DirectoryBackup` writes it through this binding alone, from the Worker
-  // side, so no S3 credential exists anywhere; `@dynamicagents/plugins/sandbox`
-  // owns the rest. A reclaimed sandbox deletes its own.
+  // side, so no S3 credential exists anywhere;
+  // `@dynamicagents/agents-plugins/sandbox` owns the rest. A reclaimed sandbox
+  // deletes its own.
   "r2_buckets": [
     { "binding": "SANDBOX_BACKUPS", "bucket_name": "da-sandbox-backups" }
   ],
 
-  // `@dynamicagents/plugins/browser` — used by every agent.
+  // `@dynamicagents/agents-plugins/browser` — used by every agent.
   // NOTE: requires a PAID Workers plan; Browser Rendering is not on the free
   // tier. `remote: true` is required to reach it under `wrangler dev`.
   "browser": {
@@ -206,7 +208,7 @@
       // Not agents — the sandboxes. One object per caller per repository,
       // driving the container whose disk is that checkout. Addressed by name,
       // never by the caller alone: see `sandboxName` in
-      // `@dynamicagents/plugins/sandbox`, which both share.
+      // `@dynamicagents/agents-plugins/sandbox`, which both share.
       //
       // Two classes rather than one shared class with two bindings, because a
       // Durable Object namespace is keyed by class name: one class would put
@@ -221,11 +223,11 @@
       // Not an agent, and not optional. Core files every sub-agent note on the
       // Task's transcript and posts a link instead of the note, so an agent
       // Durable Object that starts without this binding throws at `onStart` —
-      // core's `@dynamicagents/core/artifacts` owns the reasoning and the
-      // error names the lines. The class is core's own, re-exported unchanged
-      // from src/index.ts, and one object serves the whole deployment: a
-      // reader arrives holding a token and nothing else, so the object it
-      // reaches cannot be keyed by task.
+      // core's `@dynamicagents/agents-core/artifacts` owns the reasoning and
+      // the error names the lines. The class is core's own, re-exported
+      // unchanged from src/index.ts, and one object serves the whole
+      // deployment: a reader arrives holding a token and nothing else, so the
+      // object it reaches cannot be keyed by task.
       //
       // Binding it is half the wiring. The links are served by the delegation
       // at the top of `fetch` in src/index.ts, and without that one an

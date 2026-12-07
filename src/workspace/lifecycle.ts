@@ -1,4 +1,4 @@
-import { sandboxName } from "@dynamicagents/plugins/sandbox";
+import { sandboxName } from "@dynamicagents/agents-plugins/sandbox";
 import { SANDBOX_RECLAIM_MS } from "@/config";
 import { activeRepo } from "./active-repo";
 

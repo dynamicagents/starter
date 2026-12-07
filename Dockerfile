@@ -1,11 +1,11 @@
 # The sandbox image: one container per caller per repository, whose disk is
 # the checkout, driven by its Durable Object through the harness daemon.
 #
-# What `@dynamicagents/plugins/sandbox` requires of an image is in its README:
-# the `agent` user owning /workspace, setpriv, timeout, an `env` that takes
-# `-C`, git, update-ca-certificates, sandbox-shim, and a root-owned session
-# skeleton. The rest is what a repository needs to build: Node, a C toolchain
-# for native modules, and ripgrep for the file tools' searches.
+# What `@dynamicagents/agents-plugins/sandbox` requires of an image is in its
+# README: the `agent` user owning /workspace, setpriv, timeout, an `env` that
+# takes `-C`, git, update-ca-certificates, sandbox-shim, and a root-owned
+# session skeleton. The rest is what a repository needs to build: Node, a C
+# toolchain for native modules, and ripgrep for the file tools' searches.
 #
 # Each `containers[]` entry in wrangler.jsonc builds its own image from this
 # file; wrangler.jsonc says how they differ. wrangler builds for linux/amd64 and
@@ -129,7 +129,7 @@ WORKDIR /workspace
 # The daemon runs as the agent, holding one capability that grants nothing
 # here, so Linux refuses agent processes its `/proc/<pid>/environ`, where the
 # harness's token is. It refuses to start any other way:
-# `@dynamicagents/plugins/sandbox/daemon` says why.
+# `@dynamicagents/agents-plugins/sandbox/daemon` says why.
 ENTRYPOINT ["setpriv", "--reuid=10001", "--regid=10001", "--init-groups", \
   "--inh-caps=-all,+net_bind_service", "--ambient-caps=+net_bind_service", \
   "--bounding-set=-all,+net_bind_service", "node", "/opt/da/daemon.mjs"]

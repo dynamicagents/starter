@@ -10,7 +10,7 @@
  * one.
  *
  * `cloudflare:*` is external, never resolved. What the daemon reaches of
- * `@dynamicagents/core` names it in modules the daemon never runs, and a
+ * `@dynamicagents/agents-core` names it in modules the daemon never runs, and a
  * bundler drops those only once the import is left alone; a daemon that does
  * reach one fails at start, which is where to find out.
  */

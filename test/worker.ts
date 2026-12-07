@@ -1,9 +1,9 @@
 import type { ThinkModel } from "@cloudflare/think";
 import type { WorkflowEvent, WorkflowStep } from "cloudflare:workers";
-import type { SubAgentSpec } from "@dynamicagents/core";
-import { handleArtifactRoute } from "@dynamicagents/core/artifacts";
-import type { SubAgentClass } from "@dynamicagents/core/subagent";
-import type { TaskParams } from "@dynamicagents/core/workflow";
+import type { SubAgentSpec } from "@dynamicagents/agents-core";
+import { handleArtifactRoute } from "@dynamicagents/agents-core/artifacts";
+import type { SubAgentClass } from "@dynamicagents/agents-core/subagent";
+import type { TaskParams } from "@dynamicagents/agents-core/workflow";
 import {
   askApproval,
   askUser,
@@ -11,8 +11,11 @@ import {
   scriptedModel,
   type MockStep,
   type ModelTurnView
-} from "@dynamicagents/core/testing";
-import { createA2AWorker, defineAgent } from "@dynamicagents/core/worker";
+} from "@dynamicagents/agents-core/testing";
+import {
+  createA2AWorker,
+  defineAgent
+} from "@dynamicagents/agents-core/worker";
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
 import { RETRY_BRIEF } from "@/copy";
@@ -65,9 +68,9 @@ export {
 /**
  * A container that is stopped and stays stopped: the pool runs none, so a
  * spec that reaches one has reached past what it tests. What the sandbox does
- * with a running container is `@dynamicagents/plugins/sandbox`'s to test, over
- * its own fake; here a sandbox answers what it answers from its storage — its
- * records, its credential pool, its sessions.
+ * with a running container is `@dynamicagents/agents-plugins/sandbox`'s to
+ * test, over its own fake; here a sandbox answers what it answers from its
+ * storage — its records, its credential pool, its sessions.
  */
 function stoppedContainer(): Container {
   const refuse = async () => {

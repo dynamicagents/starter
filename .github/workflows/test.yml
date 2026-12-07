@@ -40,8 +40,9 @@ jobs:
 
       # Each agent's module graph carries only the plugins that agent installs,
       # and stays under its size ceiling. The one defence that survives a
-      # refactor: without it the subpath-export discipline in @dynamicagents/plugins
-      # rots silently the first time someone adds a convenience re-export.
+      # refactor: without it the subpath-export discipline in
+      # @dynamicagents/agents-plugins rots silently the first time someone adds
+      # a convenience re-export.
       - run: npm run verify:isolation
 
       # The whole Worker builds and every binding resolves.

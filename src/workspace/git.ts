@@ -2,7 +2,7 @@ import {
   sandboxRepoGit,
   type RepoGit,
   type SandboxGitHost
-} from "@dynamicagents/plugins/repo-github";
+} from "@dynamicagents/agents-plugins/repo-github";
 
 /**
  * `/repo`'s credentialed half — clone, fetch and push — in the sandbox that
@@ -11,8 +11,8 @@ import {
  * The counterpart to the shell `./container.ts` hands `/repo`, and on the same
  * side of the boundary now: git runs in the container, as the agent, with a
  * placeholder, and the token is swapped in by the egress on the Worker side —
- * `githubSandboxEgress` in `@dynamicagents/plugins/repo-github` carries the
- * rest. So this file is only an address. It resolves the same sandbox the
+ * `githubSandboxEgress` in `@dynamicagents/agents-plugins/repo-github` carries
+ * the rest. So this file is only an address. It resolves the same sandbox the
  * shell does, which it must, or a push would act on a checkout the shell never
  * saw.
  *

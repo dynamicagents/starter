@@ -2,8 +2,8 @@ import {
   ARTIFACT_RETENTION_MS,
   requireArtifactsStub,
   type ArtifactEntry
-} from "@dynamicagents/core/artifacts";
-import { CLAUDE_CODE_WRITE_INPUT } from "@dynamicagents/plugins/claude-code";
+} from "@dynamicagents/agents-core/artifacts";
+import { CLAUDE_CODE_WRITE_INPUT } from "@dynamicagents/agents-plugins/claude-code";
 import { z } from "zod";
 import type { SessionNote } from "./sandbox";
 import { SessionQuestions } from "./session";

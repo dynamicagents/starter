@@ -1,4 +1,4 @@
-import { TaskHost } from "@dynamicagents/core/task";
+import { TaskHost } from "@dynamicagents/agents-core/task";
 import { copy } from "@/copy";
 
 /**

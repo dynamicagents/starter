@@ -1,4 +1,4 @@
-import { defineAgent } from "@dynamicagents/core/worker";
+import { defineAgent } from "@dynamicagents/agents-core/worker";
 import { manifest } from "./manifest";
 
 /**

@@ -1,11 +1,11 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import type { EgressRoute } from "agents/harness/container";
-import { claudeCodeEgress } from "@dynamicagents/plugins/claude-code";
-import { githubSandboxEgress } from "@dynamicagents/plugins/repo-github";
+import { claudeCodeEgress } from "@dynamicagents/agents-plugins/claude-code";
+import { githubSandboxEgress } from "@dynamicagents/agents-plugins/repo-github";
 import {
   sandboxEgress,
   type SandboxEgressRule
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 
 /**
  * What `claude-coordinator`'s sandboxes may reach as the deployment, each host
@@ -17,7 +17,8 @@ import {
  * placeholder host, and it pushes its branch, opens its pull request and
  * answers its review as the deployment's account — git and `gh` both, so the
  * API is intercepted too. Every credentialed push is still held to what
- * `repo_push` would allow; `@dynamicagents/plugins/repo-github` says what that is.
+ * `repo_push` would allow; `@dynamicagents/agents-plugins/repo-github` says
+ * what that is.
  *
  * **Every other host is reached directly, unrestricted.** A restriction that
  * forgot a host would stop `npm ci` dead, inside a `postinstall` whose error

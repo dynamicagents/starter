@@ -2,24 +2,24 @@ import type {
   ClaudeCodeResult,
   SessionEnd,
   SessionOutcome
-} from "@dynamicagents/plugins/claude-code";
-import { MAX_ASK_OPTIONS } from "@dynamicagents/core/agent";
+} from "@dynamicagents/agents-plugins/claude-code";
+import { MAX_ASK_OPTIONS } from "@dynamicagents/agents-core/agent";
 import { z } from "zod";
 import { CLAUDE_CODE_SESSION } from "@/config";
 
 /**
  * What a Claude Code session is told, and what its parent is told back.
  *
- * The model in `@dynamicagents/plugins/claude-code` runs the session and keeps
- * its place; everything worded here is this deployment's: the brief around the
- * task, the one warning a session gets for leaving work uncommitted, and the
- * report the parent reads. Pure functions and shell scripts, so each rule is
- * tested without a container.
+ * The model in `@dynamicagents/agents-plugins/claude-code` runs the session and
+ * keeps its place; everything worded here is this deployment's: the brief
+ * around the task, the one warning a session gets for leaving work uncommitted,
+ * and the report the parent reads. Pure functions and shell scripts, so each
+ * rule is tested without a container.
  */
 
 /**
  * How a session the host stopped exits: Claude Code's answer to the `SIGTERM`
- * `stop` in `@dynamicagents/plugins/claude-code` sends.
+ * `stop` in `@dynamicagents/agents-plugins/claude-code` sends.
  */
 export const STOPPED_EXIT = 143;
 
@@ -957,8 +957,8 @@ export function planReport(
 /**
  * How the CLI refuses a `--resume` whose conversation is not where it looks: a
  * `result` line, an error, this sentence in `errors`, no model call. Measured
- * by the probe in `@dynamicagents/plugins`, which fails a version that answers
- * any other way.
+ * by the probe in `@dynamicagents/agents-plugins`, which fails a version that
+ * answers any other way.
  */
 const NO_CONVERSATION = "No conversation found";
 

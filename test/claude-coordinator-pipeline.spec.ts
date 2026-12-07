@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { env } from "cloudflare:workers";
 import { introspectWorkflowInstance } from "cloudflare:test";
-import type { HitlRequestData } from "@dynamicagents/core/a2a";
+import type { HitlRequestData } from "@dynamicagents/agents-core/a2a";
 import {
   createAgentHarness,
   TERMINAL_CALLBACK_STATES,
   type AgentHarness,
   type CapturedCallback
-} from "@dynamicagents/core/testing";
-import { requireArtifactsStub } from "@dynamicagents/core/artifacts";
-import type { TaskResult } from "@dynamicagents/core/workflow";
+} from "@dynamicagents/agents-core/testing";
+import { requireArtifactsStub } from "@dynamicagents/agents-core/artifacts";
+import type { TaskResult } from "@dynamicagents/agents-core/workflow";
 import worker, { type TestEnv } from "./worker";
 
 /**

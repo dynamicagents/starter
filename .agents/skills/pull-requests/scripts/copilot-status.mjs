@@ -16,7 +16,9 @@ help(`
 Usage: node copilot-status.mjs <repo> <pr> [--wait] [--timeout <minutes>]
 
 Print Copilot's latest review event on the pull request: reviewed,
-review_requested, or none (never requested). Exit 0.
+review_requested, or none (never requested). Exit 0. <repo> is owner/name, or a
+bare name owned by the owner of this repository's origin on GitHub
+(dynamicagents without one).
 
   --wait               poll every 30 s until reviewed. Exit 0 once reviewed, 2 if
                        never requested, 3 if still requested at the timeout

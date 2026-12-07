@@ -23,11 +23,43 @@ export const jsonLines = (text) =>
     .filter((line) => line.trim() !== "")
     .map((line) => JSON.parse(line));
 
-/** `owner/name`, or a bare `name` in the dynamicagents org, as `{ owner, name }`. */
+/**
+ * The owner in a GitHub remote url, in any spelling git accepts for one, or null for a
+ * url that is not GitHub's. `git remote get-url` applies `insteadOf`, so an HTTPS url
+ * arrives here as `git@github.com:` wherever SSH is somebody's local preference. A hostname
+ * is case-insensitive, so the match is too.
+ */
+export const githubOwner = (url) =>
+  /^(?:(?:https?|ssh|git):\/\/(?:[^@/]+@)?github\.com(?::\d+)?\/|[^@/:]+@github\.com:)([A-Za-z0-9-]+)\//i.exec(
+    url ?? ""
+  )?.[1] ?? null;
+
+/** The owner of the repository the script is run from, by its `origin`, or null. */
+const originOwner = () => {
+  try {
+    const url = execFileSync("git", ["remote", "get-url", "origin"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"]
+    });
+    return githubOwner(url.trim());
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * `owner/name`, or a bare `name`, as `{ owner, name }`. A bare name belongs to whoever owns
+ * the repository the script is run from, so a workspace and the repositories outside it
+ * each name their own repositories without spelling the owner; with no GitHub `origin`,
+ * it is dynamicagents.
+ */
 export const parseRepo = (value) => {
   const match = /^(?:([A-Za-z0-9-]+)\/)?([A-Za-z0-9._-]+)$/.exec(value ?? "");
-  if (!match) fail(`\`${value ?? ""}\` is not a repository. Pass \`owner/name\`, or a name in dynamicagents.`);
-  return { owner: match[1] ?? "dynamicagents", name: match[2] };
+  if (!match)
+    fail(
+      `\`${value ?? ""}\` is not a repository. Pass \`owner/name\`, or a bare name owned by this repository's origin.`
+    );
+  return { owner: match[1] ?? originOwner() ?? "dynamicagents", name: match[2] };
 };
 
 /** A pull request number, or a failure that names what arrived instead. */

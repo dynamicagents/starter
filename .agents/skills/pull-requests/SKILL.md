@@ -13,7 +13,8 @@ description: >-
 Copilot reviews the pull requests in every dynamicagents repository. Each repository's
 `protect-main` ruleset requests the review, and the scripts here read and answer it through
 `gh`, signed in as whoever runs them. Each script takes `--help`, and a repository is
-`owner/name` or a bare name in `dynamicagents`.
+`owner/name`, or a bare name whose owner is that of the repository the script runs from, read
+from its `origin` on GitHub, and `dynamicagents` where there is none.
 
 The `scripts/` paths below are relative to this skill's directory, which from a workspace root
 is `.agents/skills/pull-requests/`. The scripts do not depend on where they are run from.

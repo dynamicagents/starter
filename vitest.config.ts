@@ -34,7 +34,7 @@ const wranglerConfigPath = writeTestWranglerConfig(import.meta.dirname);
 // (wrangler.jsonc) from `process.env` into the worker `env`.
 //
 // One key for the whole deployment, in tests as in production — the card is
-// per-origin, so the key the gatekeeper pins is too.
+// per-origin, so the key the gate pins is too.
 process.env.A2A_SIGNING_KEY ??= JSON.stringify(TEST_AGENT_PRIVATE_JWK);
 process.env.GATEKEEPER_ORIGINS ??= JSON.stringify([GATEKEEPER_ORIGIN]);
 // Both coders'. Never real: nothing in the suite reaches GitHub — the repo tools

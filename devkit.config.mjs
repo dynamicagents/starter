@@ -38,7 +38,7 @@ export default {
      * Packed too when present, skipped when not.
      *
      * `g2a-protocol` is the wire contract `@dynamicagents/agents-core` and
-     * slack-gatekeeper both depend on. Nothing here imports it directly and it
+     * slack-gate both depend on. Nothing here imports it directly and it
      * changes about once a year, so requiring the checkout would break
      * `link:local` for everyone who only has the two above. But when it *is*
      * checked out, an edit to it must reach this build, or a linked core

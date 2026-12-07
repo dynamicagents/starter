@@ -94,7 +94,7 @@ An agent with more than one child names each by what it does: `ClaudeCoordinator
 by class name, so a class under a live name inherits every object stored under it. An
 unused name lets one migration tag delete the old class and create the new one.
 
-**A tenant id is a public identifier.** A gatekeeper registers against it and it rides
+**A tenant id is a public identifier.** A gate registers against it and it rides
 in a JWT claim, so renaming one is a re-registration, not a refactor.
 
 ---
@@ -105,7 +105,7 @@ in a JWT claim, so renaming one is a re-registration, not a refactor.
 Core's task ledger flips a task to `canceled` in one guarded write, and every later
 write — `markWorking`, the settle that would report it done — is refused against
 it and says so. Read those answers. Calling `getTask` first and acting second
-reopens a window in which a cancel lands and the gatekeeper still gets a
+reopens a window in which a cancel lands and the gate still gets a
 `completed` callback. Core's task host and step agent read them, and core's
 specs pin both. A hook written here — `onTaskSettled`, a spec's `settle` — runs
 after the flip and acts on it; it never decides it.

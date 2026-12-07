@@ -75,8 +75,8 @@ export {
  *
  * A tenant rather than a path prefix, and one signing key rather than one per
  * agent, both because the AgentCard lives at a **well-known URI** — RFC 8615
- * defines those per-authority, so this origin serves one card and a gatekeeper pins
- * one key. What separates the agents is the gatekeeper token's tenant claim,
+ * defines those per-authority, so this origin serves one card and a gate pins
+ * one key. What separates the agents is the gate token's tenant claim,
  * checked by core against the tenant the request addressed: a cryptographic
  * boundary that holds even though they share an audience. The README works
  * through why the alternative cannot be made to work.
@@ -96,7 +96,7 @@ export default {
    * it, `/a/<token>` reaches a router that knows nothing about the prefix, and
    * what that costs is a link that opens onto the wrong answer rather than a
    * failure anyone notices. The artifact routes are not A2A and deliberately
-   * sit outside it: no gatekeeper token, no tenant, and the token in the path
+   * sit outside it: no gate token, no tenant, and the token in the path
    * is the whole credential.
    */
   async fetch(request: Request, env: Env): Promise<Response> {

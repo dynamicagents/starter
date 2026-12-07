@@ -226,7 +226,7 @@ describe("a plan", () => {
     const asked = await question(harness, task.id);
     await harness.waitForState(task.id, "TASK_STATE_INPUT_REQUIRED");
 
-    // Sent onto the open task, as the gatekeeper sends a thread's next message.
+    // Sent onto the open task, as the gate sends a thread's next message.
     const joined = await harness.send("echo:any news?", { taskId: task.id });
     expect(joined.id).toBe(task.id);
     await until(

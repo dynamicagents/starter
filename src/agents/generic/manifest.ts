@@ -14,7 +14,7 @@ import type { AgentManifest } from "@dynamicagents/agents-core/a2a";
 export const manifest: AgentManifest = {
   name: "Generic Agent",
   description:
-    "A delegating A2A agent. Verifies the gatekeeper identity JWT, then answers the " +
+    "A delegating A2A agent. Verifies the gate identity JWT, then answers the " +
     "caller on a Workers AI model — handing work to sub-agents when it helps — " +
     "with a durable per-caller memory (one continuous, self-compacting " +
     "conversation).",
@@ -35,7 +35,7 @@ export const manifest: AgentManifest = {
       // here is plain text like the agent as a whole.
       inputModes: [],
       outputModes: [],
-      // Empty means "inherit the card-level requirement" (the gatekeeper JWT).
+      // Empty means "inherit the card-level requirement" (the gate JWT).
       securityRequirements: []
     },
     {

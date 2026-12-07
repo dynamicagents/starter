@@ -13,7 +13,7 @@ import worker, { waits, type TestEnv } from "./worker";
 /**
  * Each one-step tenant's A2A lifecycle, driven end to end through core's edge,
  * its host and its pipeline, on a scripted model: every scenario goes in as a
- * gatekeeper-signed `SendMessage` and comes out as push callbacks.
+ * gate-signed `SendMessage` and comes out as push callbacks.
  *
  * Core's own suite holds the lifecycle itself. What is checked here is that each
  * agent is wired into it: its host runs its pipeline on it, its plugins start,
@@ -184,7 +184,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
     const question = await asked(harness, accepted.id);
     await harness.waitForState(accepted.id, "TASK_STATE_INPUT_REQUIRED");
 
-    // Sent onto the open task, as the gatekeeper sends a thread's next message.
+    // Sent onto the open task, as the gate sends a thread's next message.
     const joined = await harness.send("echo:any news?", {
       taskId: accepted.id
     });

@@ -62,8 +62,8 @@ const getExtendedCard = (tenant: string) => ({
 });
 
 /**
- * A gatekeeper token authorizing one tenant at this deployment's endpoint — with a
- * real caller identity, as a gatekeeper always mints.
+ * A gate token authorizing one tenant at this deployment's endpoint — with a
+ * real caller identity, as a gate always mints.
  */
 const tokenFor = (tenant: string) =>
   makeGatekeeperToken({ audience: `${AGENT_ORIGIN}/a2a`, tenant });
@@ -81,7 +81,7 @@ const keylessTokenFor = (tenant: string) =>
   });
 
 beforeAll(() => {
-  // The gatekeeper's public JWKS, so a token can actually be verified. Everything
+  // The gate's public JWKS, so a token can actually be verified. Everything
   // else is refused before it reaches the network.
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : String(input);
@@ -100,7 +100,7 @@ describe("discovery", () => {
   it("serves one signed stub card at the well-known path", async () => {
     // One card per origin, because a well-known URI is per-authority (RFC 8615)
     // and A2A registered this path with IANA. Serving an agent's card here would
-    // make that agent the one every gatekeeper pinned, for all of them.
+    // make that agent the one every gate pinned, for all of them.
     const res = await get(`/${AGENT_CARD_PATH}`);
     expect(res.status).toBe(200);
 
@@ -144,7 +144,7 @@ describe("discovery", () => {
 
 describe("per-tenant cards", () => {
   it.each(TENANTS)("returns %s its own signed card", async (tenant) => {
-    // The only way to get an agent's card, and what a gatekeeper registers from.
+    // The only way to get an agent's card, and what a gate registers from.
     const res = await rpc(getExtendedCard(tenant), {
       authorization: `Bearer ${await tokenFor(tenant)}`
     });
@@ -160,7 +160,7 @@ describe("per-tenant cards", () => {
     // Every tenant answers on the one endpoint — that is what tenant is for.
     expect(body.result.supportedInterfaces[0].url).toBe(`${AGENT_ORIGIN}/a2a`);
 
-    // Signed by the deployment's single key, which the gatekeeper pinned from the
+    // Signed by the deployment's single key, which the gate pinned from the
     // stub card. A different key here would fail verification at registration.
     const header = JSON.parse(
       atob(
@@ -182,15 +182,15 @@ describe("per-tenant cards", () => {
       })
     );
     // One identity per agent. Sharing one would make them indistinguishable to
-    // a gatekeeper registering them. Counted off `TENANTS` rather than a literal,
+    // a gate registering them. Counted off `TENANTS` rather than a literal,
     // which is what went stale when the fourth agent arrived.
     expect(new Set(names).size).toBe(TENANTS.length);
   });
 });
 
 describe("tenant isolation", () => {
-  it("accepts a token minted the way the real gatekeeper mints one", async () => {
-    // slack-gatekeeper signs `aud` as the registered endpoint and carries the
+  it("accepts a token minted the way the real gate mints one", async () => {
+    // slack-gate signs `aud` as the registered endpoint and carries the
     // registered tenant as a claim. Both have to line up.
     for (const tenant of TENANTS) {
       const res = await rpc(sendMessage(tenant), {
@@ -216,7 +216,7 @@ describe("tenant isolation", () => {
   });
 
   it("refuses a token carrying no tenant claim", async () => {
-    // A gatekeeper too old to scope its tokens. Treating this as a wildcard would
+    // A gate too old to scope its tokens. Treating this as a wildcard would
     // reopen the replay above for every such caller.
     const res = await rpc(sendMessage("generic"), {
       authorization: `Bearer ${await tokenFor("")}`

@@ -124,20 +124,17 @@
     // `CLAUDE_COORDINATOR_SANDBOX_INSTANCE`. A new image reaches a sandbox at
     // its next start; a running one keeps its own.
     //
-    // Each is named rather than left to wrangler's default, which is the
-    // Worker's name and the class. These applications were created while the
-    // Worker was `da-starter`, and renaming the Worker renamed neither: a
-    // derived name would send the deploy looking for an application that does
-    // not exist, instead of the one that runs this class's containers.
+    // Each application takes wrangler's default name, the Worker's and the
+    // class's. Renaming the Worker in the dashboard does not rename them, and
+    // Cloudflare's API cannot: an application under the old name is deleted,
+    // and the next deploy creates it under the new one.
     {
-      "name": "da-starter-codingsandbox",
       "class_name": "CodingSandbox",
       "scheduling_policy": "durable_object",
       "images": { "app": { "dockerfile": "./Dockerfile" } },
       "observability": { "logs": { "enabled": true } }
     },
     {
-      "name": "da-starter-claudecoordinatorsandbox",
       "class_name": "ClaudeCoordinatorSandbox",
       "scheduling_policy": "durable_object",
       "images": {

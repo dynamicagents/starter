@@ -13,7 +13,7 @@
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "da-starter",
+  "name": "coding-agents",
   "main": "src/index.ts",
   "compatibility_date": "2026-07-06",
   "compatibility_flags": ["nodejs_compat"],
@@ -123,6 +123,11 @@
     // `@dynamicagents/agents-plugins/sandbox`, at `SANDBOX_INSTANCE` and
     // `CLAUDE_COORDINATOR_SANDBOX_INSTANCE`. A new image reaches a sandbox at
     // its next start; a running one keeps its own.
+    //
+    // Each application takes wrangler's default name, the Worker's and the
+    // class's. Renaming the Worker in the dashboard does not rename them, and
+    // Cloudflare's API cannot: an application under the old name is deleted,
+    // and the next deploy creates it under the new one.
     {
       "class_name": "CodingSandbox",
       "scheduling_policy": "durable_object",

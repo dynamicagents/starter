@@ -45,9 +45,9 @@
 // Examples:
 //   npm run cf -- verify
 //   npm run cf -- logs --since 2h --level error
-//   npm run cf -- logs --worker da-starter --grep "[agent]"
-//   npm run cf -- logs --worker da-starter --app --since 30m
-//   npm run cf -- logs --container da-starter-claudecoordinatorsandbox --since 2h
+//   npm run cf -- logs --worker coding-agents --grep "[agent]"
+//   npm run cf -- logs --worker coding-agents --app --since 30m
+//   npm run cf -- logs --container coding-agents-claudecoordinatorsandbox --since 2h
 //   npm run cf -- spans --name agent_start --since 6h
 //   npm run cf -- spans --object 8e4d430c --app --since 1h
 //   npm run cf -- ai --since 2h

@@ -6,8 +6,8 @@ This is Looping AI's coding agents: a deployment that composes
 [`@dynamicagents/agents-plugins`](https://github.com/dynamicagents/agents-plugins)
 (optional capabilities) into one Worker, and `agents.loopingai.org` runs from its
 `main`.
-The Worker is still named `da-starter`. It is not a template: a project of your
-own starts at `npm create dynamicagents`.
+The Worker is named `coding-agents`, like the repository. It is not a template: a
+project of your own starts at `npm create dynamicagents`.
 
 **The framework lives elsewhere.** core and plugins are developed in
 [`dev-agents`](https://github.com/dynamicagents/dev-agents/blob/main/AGENTS.md),

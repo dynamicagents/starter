@@ -12,7 +12,7 @@ import {
   credentialPool,
   type CredentialState
 } from "@dynamicagents/agents-plugins/claude-code";
-import { GITHUB_TOKEN_PLACEHOLDER } from "@dynamicagents/agents-plugins/repo-github";
+import { githubPlaceholder } from "@dynamicagents/agents-plugins/repo-github";
 import {
   egressPlan,
   sandboxEgress,
@@ -96,7 +96,8 @@ import {
   claudeCredentials,
   CREDENTIALS_KEY
 } from "@/agents/claude-coordinator/claude-code";
-import { CLAUDE_COORDINATOR_EGRESS } from "@/agents/claude-coordinator/egress";
+import { claudeCoordinatorEgress } from "@/agents/claude-coordinator/egress";
+import { sandboxOwner } from "@/agents/claude-coordinator/sandbox";
 import { admitSession } from "@/agents/claude-coordinator/plugins";
 import { activeRepo } from "@/workspace/active-repo";
 import {
@@ -106,6 +107,7 @@ import {
 import { SCRATCH_REPO } from "@/workspace/scratch";
 import { gitIdentity } from "@/workspace/git-identity";
 import { sandboxEnv } from "@/workspace/container";
+import { DEFAULT_GITHUB_OWNER } from "@/workspace/github-tokens";
 import {
   sqlPoolStore,
   worktreeRepo,
@@ -2960,33 +2962,131 @@ describe("who a session commits as", () => {
 
 /**
  * GitHub as the deployment's account, for the sessions. What only this side
- * can get wrong is which secret backs it, and leaving a token where the
- * container could read it.
+ * can get wrong is which secret backs which organization, whose account a
+ * sandbox's `gh` acts for, and leaving a token where the container could read
+ * it.
  */
 describe("the sessions' GitHub token", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("is the deployment's, swapped in by the egress and never in the container", async () => {
-    const plan = egressPlan(CLAUDE_COORDINATOR_EGRESS, "SANDBOX/caller");
+  const TOKENS = {
+    GITHUB_TOKEN_LOOPING_AI: "ghp_looping",
+    GITHUB_TOKEN_DYNAMICAGENTS: "ghp_dynamic"
+  };
+
+  /** `request` through a sandbox of `owner`'s egress: what reached GitHub, and the answer. */
+  async function through(
+    owner: "looping-ai" | "dynamicagents",
+    request: Request
+  ) {
+    const rules = claudeCoordinatorEgress(owner);
+    const plan = egressPlan(rules, "SANDBOX/caller");
     const forwarded: Request[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       forwarded.push(new Request(input as RequestInfo, init));
       return new Response("{}");
     });
-
-    await sandboxEgress(
-      new Request("https://api.github.com/user", {
-        headers: { authorization: `Bearer ${GITHUB_TOKEN_PLACEHOLDER}` }
-      }),
+    const response = await sandboxEgress(
+      request,
       [...plan.http, ...plan.https],
-      { ...(env as object), GITHUB_TOKEN: "ghp_deployment" },
-      CLAUDE_COORDINATOR_EGRESS
+      { ...(env as object), ...TOKENS },
+      rules
     );
+    vi.restoreAllMocks();
+    return { response, sent: forwarded[0]?.headers.get("authorization") };
+  }
 
-    expect(forwarded[0]?.headers.get("authorization")).toBe(
-      "Bearer ghp_deployment"
+  it("is the token of the organization a request names, swapped in by the egress", async () => {
+    const plan = egressPlan(claudeCoordinatorEgress("looping-ai"));
+    const bearer = (token: string | undefined) => ({
+      headers: { authorization: `Bearer ${token}` }
+    });
+
+    const own = await through(
+      "looping-ai",
+      new Request(
+        "https://api.github.com/repos/looping-ai/coding-agents/pulls",
+        bearer(plan.env.GH_TOKEN)
+      )
     );
-    expect(plan.env.GH_TOKEN).toBe(GITHUB_TOKEN_PLACEHOLDER);
+    expect(own.sent).toBe("Bearer ghp_looping");
+
+    // The path names the owner, whichever placeholder came with it.
+    const other = await through(
+      "looping-ai",
+      new Request(
+        "https://api.github.com/repos/dynamicagents/agents-core/pulls",
+        bearer(plan.env.GH_TOKEN)
+      )
+    );
+    expect(other.sent).toBe("Bearer ghp_dynamic");
+
+    // GraphQL names none, so the placeholder does.
+    const graphql = await through(
+      "looping-ai",
+      new Request("https://api.github.com/graphql", {
+        method: "POST",
+        body: "{}",
+        ...bearer(plan.env.GH_TOKEN_DYNAMICAGENTS)
+      })
+    );
+    expect(graphql.sent).toBe("Bearer ghp_dynamic");
+
+    const stranger = await through(
+      "looping-ai",
+      new Request(
+        "https://api.github.com/repos/someone-else/app/pulls",
+        bearer(plan.env.GH_TOKEN)
+      )
+    );
+    expect(stranger.response.status).toBe(403);
+    expect(stranger.sent).toBeUndefined();
+  });
+
+  it("acts for its own repository's organization when a call names none", async () => {
+    for (const [name, owner] of [
+      [sandboxName("caller", "dynamicagents/agents-core"), "dynamicagents"],
+      [sandboxName("caller", "Looping-AI/coding-agents"), "looping-ai"],
+      [
+        sandboxName("caller", worktreeRepo("dynamicagents/agents-plugins", 2)),
+        "dynamicagents"
+      ],
+      [sandboxName("caller", undefined), DEFAULT_GITHUB_OWNER],
+      [sandboxName("caller", "someone-else/app"), DEFAULT_GITHUB_OWNER]
+    ] as const) {
+      expect(sandboxOwner(name), name).toBe(owner);
+    }
+    expect(sandboxOwner(undefined)).toBe(DEFAULT_GITHUB_OWNER);
+
+    const dynamic = egressPlan(claudeCoordinatorEgress("dynamicagents"));
+    expect(dynamic.env.GH_TOKEN).toBe(githubPlaceholder("dynamicagents"));
+    const graphql = await through(
+      "dynamicagents",
+      new Request("https://api.github.com/graphql", {
+        method: "POST",
+        body: "{}",
+        headers: { authorization: `Bearer ${dynamic.env.GH_TOKEN}` }
+      })
+    );
+    expect(graphql.sent).toBe("Bearer ghp_dynamic");
+  });
+
+  it("is never in the container", () => {
+    for (const owner of ["looping-ai", "dynamicagents"] as const) {
+      const vars = egressPlan(claudeCoordinatorEgress(owner)).env;
+      expect(Object.keys(vars)).toEqual(
+        expect.arrayContaining([
+          "GH_TOKEN",
+          "GH_TOKEN_LOOPING_AI",
+          "GH_TOKEN_DYNAMICAGENTS"
+        ])
+      );
+      for (const value of Object.values(vars)) {
+        expect(Object.values(TOKENS)).not.toContain(value);
+        expect(value).not.toBe(env.GITHUB_TOKEN_LOOPING_AI);
+        expect(value).not.toBe(env.GITHUB_TOKEN_DYNAMICAGENTS);
+      }
+    }
     expect(sandboxEnv(env as never)).not.toHaveProperty("GH_TOKEN");
   });
 });

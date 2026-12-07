@@ -5,13 +5,20 @@ import {
 } from "@dynamicagents/agents-plugins/claude-code";
 import {
   SandboxObjectBase,
+  sandboxRepoOf,
   type SandboxObjectConfig
 } from "@dynamicagents/agents-plugins/sandbox";
+import { selectedRepo } from "@dynamicagents/agents-plugins/worktrees";
 import { CLAUDE_COORDINATOR_SANDBOX_INSTANCE, SANDBOX_ADAPTER } from "@/config";
+import {
+  DEFAULT_GITHUB_OWNER,
+  isGitHubOwner,
+  type GitHubOwner
+} from "@/workspace/github-tokens";
 import { INSTALL_PLAN } from "@/workspace/install-plan";
 import { sandboxConfigFor } from "@/workspace/container";
 import { claudeCredentials, CREDENTIALS_KEY } from "./claude-code";
-import { CLAUDE_COORDINATOR_EGRESS } from "./egress";
+import { claudeCoordinatorEgress } from "./egress";
 
 /**
  * `claude-coordinator`'s sandbox, bound as `CLAUDE_COORDINATOR_SANDBOX`: one
@@ -19,10 +26,11 @@ import { CLAUDE_COORDINATOR_EGRESS } from "./egress";
  * Claude Code sessions that run in it.
  *
  * Everything a sandbox does is `@dynamicagents/agents-plugins/sandbox`'s. What
- * is this agent's: the hosts its sessions reach (`./egress.ts`), and the
- * Anthropic credential pool those reach Anthropic with, in this object's own
- * storage — the egress leases from the sandbox a request came from, so the
- * container never holds a credential.
+ * is this agent's: the hosts its sessions reach (`./egress.ts`), whose `gh`
+ * acts for its repository's organization, and the Anthropic credential pool
+ * those reach Anthropic with, in this object's own storage — the egress leases
+ * from the sandbox a request came from, so the container never holds a
+ * credential.
  */
 export class ClaudeCoordinatorSandbox
   extends SandboxObjectBase<Env>
@@ -50,7 +58,7 @@ export class ClaudeCoordinatorSandbox
       egress: {
         entrypoint: this.ctx.exports.ClaudeCoordinatorEgress,
         self: "CLAUDE_COORDINATOR_SANDBOX",
-        rules: CLAUDE_COORDINATOR_EGRESS
+        rules: claudeCoordinatorEgress(sandboxOwner(this.ctx.id.name))
       },
       backupPrefix: "claude-coordinator/"
     });
@@ -135,6 +143,22 @@ export class ClaudeCoordinatorSandbox
     }
     await this.ctx.storage.delete(same);
   }
+}
+
+/**
+ * The organization a sandbox's `gh` acts for: the owner of the repository or
+ * worktree its name holds, as `sandboxName` in
+ * `@dynamicagents/agents-plugins/sandbox` writes it. A sandbox is one
+ * repository's for its whole life, so its sessions' `GH_TOKEN` can be fixed when
+ * its container starts. One that holds none, or an owner this deployment has no
+ * token for, gets the default: every call about that owner is refused anyway.
+ */
+export function sandboxOwner(name: string | undefined): GitHubOwner {
+  const repo = selectedRepo(
+    name === undefined ? undefined : sandboxRepoOf(name)
+  );
+  const owner = repo?.split("/")[0]?.toLowerCase() ?? "";
+  return isGitHubOwner(owner) ? owner : DEFAULT_GITHUB_OWNER;
 }
 
 /** Where {@link ClaudeCoordinatorSandbox.noteSession} keeps a run's session. */

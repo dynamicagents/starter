@@ -5,6 +5,7 @@ import {
   sandboxEgress,
   type SandboxEgressRule
 } from "@dynamicagents/agents-plugins/sandbox";
+import { GITHUB_TOKENS } from "@/workspace/github-tokens";
 
 /**
  * What `coding`'s sandboxes may reach as the deployment: git, through GitHub's
@@ -15,10 +16,11 @@ import {
  * Worker with its own token, and nothing in the container needs the API as the
  * deployment — so `gh` there is anonymous. Git is not: any process in the
  * container can present the placeholder, so every credentialed push is held to
- * what `repo_push` would allow, whoever sent it.
+ * what `repo_push` would allow, whoever sent it. Its token is the one of the
+ * organization the git path names, from `@/workspace/github-tokens.ts`.
  */
 export const CODING_EGRESS: readonly SandboxEgressRule[] = [
-  githubSandboxEgress({ tokenBinding: "GITHUB_TOKEN" })
+  githubSandboxEgress({ tokenBinding: GITHUB_TOKENS })
 ];
 
 /** Where that host is intercepted to. `src/index.ts` exports it, so it is on `ctx.exports`. */

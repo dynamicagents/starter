@@ -1,4 +1,4 @@
-import { ARTIFACT_RETENTION_MS } from "@dynamicagents/core/artifacts";
+import { ARTIFACT_RETENTION_MS } from "@dynamicagents/agents-core/artifacts";
 import type { PlannedSession } from "./plans";
 import type { SessionNote } from "./sandbox";
 

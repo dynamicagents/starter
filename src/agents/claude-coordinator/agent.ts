@@ -4,13 +4,13 @@ import type {
   TurnConfig,
   TurnContext
 } from "@cloudflare/think";
-import type { AgentPlugin } from "@dynamicagents/core";
-import { StepAgent } from "@dynamicagents/core/agent";
-import { artifactViewerUrl } from "@dynamicagents/core/artifacts";
-import type { SubAgentClass } from "@dynamicagents/core/subagent";
-import type { StepJob } from "@dynamicagents/core/workflow";
-import { computerWorkspace } from "@dynamicagents/plugins/computer";
-import { sandboxName } from "@dynamicagents/plugins/sandbox";
+import type { AgentPlugin } from "@dynamicagents/agents-core";
+import { StepAgent } from "@dynamicagents/agents-core/agent";
+import { artifactViewerUrl } from "@dynamicagents/agents-core/artifacts";
+import type { SubAgentClass } from "@dynamicagents/agents-core/subagent";
+import type { StepJob } from "@dynamicagents/agents-core/workflow";
+import { computerWorkspace } from "@dynamicagents/agents-plugins/computer";
+import { sandboxName } from "@dynamicagents/agents-plugins/sandbox";
 import {
   forgetWorktree,
   idleWorktrees,
@@ -18,7 +18,7 @@ import {
   reconcileWorktrees,
   slotOf,
   sqlPoolStore
-} from "@dynamicagents/plugins/worktrees";
+} from "@dynamicagents/agents-plugins/worktrees";
 import type { AgentToolLifecycleResult, AgentToolRunInfo } from "agents";
 import type { ContextConfig } from "agents/context";
 import type { LanguageModel, ToolSet } from "ai";
@@ -319,9 +319,9 @@ export class ClaudeCoordinatorAgent extends StepAgent<Env> {
    * **Reads left in a worktree stay there**: a person's follow-up is usually
    * about the same work, and moving them here would leave the model's last
    * `repo_worktree` answer describing a place they no longer are — see
-   * `worktreeSwitch` in `@dynamicagents/plugins/worktrees`. Every worktree no session is in has its container
-   * released — a backstop, since the pool releases one when its session
-   * settles. A read starts it again.
+   * `worktreeSwitch` in `@dynamicagents/agents-plugins/worktrees`. Every
+   * worktree no session is in has its container released — a backstop, since
+   * the pool releases one when its session settles. A read starts it again.
    *
    * Core contains a throw here, but this is best-effort on its own account too: a
    * container that will not stop is the idle deadline's problem, not the answer's.

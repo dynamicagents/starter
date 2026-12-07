@@ -1,5 +1,5 @@
 import tseslint from "typescript-eslint";
-import da from "@dynamicagents/core/eslint";
+import da from "@dynamicagents/agents-core/eslint";
 
 const LINTED_FILES = ["src/**/*.ts", "test/**/*.ts"];
 

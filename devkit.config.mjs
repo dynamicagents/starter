@@ -32,12 +32,12 @@ export default {
 
   linkLocal: {
     /** Checkouts this repo composes. A missing one is an error. */
-    siblings: ["core", "plugins"],
+    siblings: ["agents-core", "agents-plugins"],
 
     /**
      * Packed too when present, skipped when not.
      *
-     * `g2a-protocol` is the wire contract `@dynamicagents/core` and
+     * `g2a-protocol` is the wire contract `@dynamicagents/agents-core` and
      * slack-gatekeeper both depend on. Nothing here imports it directly and it
      * changes about once a year, so requiring the checkout would break
      * `link:local` for everyone who only has the two above. But when it *is*

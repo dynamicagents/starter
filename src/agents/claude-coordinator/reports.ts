@@ -2,8 +2,8 @@ import {
   ARTIFACT_RETENTION_MS,
   artifactViewerUrl,
   requireArtifactsStub
-} from "@dynamicagents/core/artifacts";
-import type { SessionOutcome } from "@dynamicagents/plugins/claude-code";
+} from "@dynamicagents/agents-core/artifacts";
+import type { SessionOutcome } from "@dynamicagents/agents-plugins/claude-code";
 import { tool, type Tool } from "ai";
 import { z } from "zod";
 import {

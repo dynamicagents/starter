@@ -4,12 +4,12 @@ import type {
   TurnConfig,
   TurnContext
 } from "@cloudflare/think";
-import type { AgentPlugin } from "@dynamicagents/core";
-import { StepAgent } from "@dynamicagents/core/agent";
-import type { SubAgentClass } from "@dynamicagents/core/subagent";
-import type { StepJob } from "@dynamicagents/core/workflow";
-import { computerWorkspace } from "@dynamicagents/plugins/computer";
-import { sandboxName } from "@dynamicagents/plugins/sandbox";
+import type { AgentPlugin } from "@dynamicagents/agents-core";
+import { StepAgent } from "@dynamicagents/agents-core/agent";
+import type { SubAgentClass } from "@dynamicagents/agents-core/subagent";
+import type { StepJob } from "@dynamicagents/agents-core/workflow";
+import { computerWorkspace } from "@dynamicagents/agents-plugins/computer";
+import { sandboxName } from "@dynamicagents/agents-plugins/sandbox";
 import type { ContextConfig } from "agents/context";
 import type { LanguageModel, ToolSet } from "ai";
 import { CODING } from "@/config";
@@ -30,10 +30,11 @@ const LABEL = "coding";
  * The coding agent.
  *
  * A delegating agent like `generic`: the job, the turn and delegation are
- * `@dynamicagents/core/agent`, and the A2A task is `./host.ts`'s. What makes it
- * the odd one out is the container underneath — so the members below are mostly
- * lifecycle, not inference: a weekly reclaim sweep for sandboxes nothing is
- * calling into, and a parent that can read the checkout but not change it.
+ * `@dynamicagents/agents-core/agent`, and the A2A task is `./host.ts`'s. What
+ * makes it the odd one out is the container underneath — so the members below
+ * are mostly lifecycle, not inference: a weekly reclaim sweep for sandboxes
+ * nothing is calling into, and a parent that can read the checkout but not
+ * change it.
  */
 export class CodingAgent extends StepAgent<Env> {
   protected readonly compactAfterTokens = CODING.compactAfterTokens;

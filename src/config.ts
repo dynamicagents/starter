@@ -3,9 +3,9 @@
 // written inline and no error at all through a spread, so the constant below is
 // checked with `as const satisfies`, which checks the shape while keeping the
 // literal types.
-import type { ClaudeCodeConfig } from "@dynamicagents/plugins/claude-code";
-import type { SandboxObjectConfig } from "@dynamicagents/plugins/sandbox";
-import type { Reconcile } from "@dynamicagents/core/workflow";
+import type { ClaudeCodeConfig } from "@dynamicagents/agents-plugins/claude-code";
+import type { SandboxObjectConfig } from "@dynamicagents/agents-plugins/sandbox";
+import type { Reconcile } from "@dynamicagents/agents-core/workflow";
 
 /**
  * Every value this Worker tunes, in one file.
@@ -88,9 +88,9 @@ export const CODING: AgentTuning = {
  * `@`-prefixed one reaches Workers AI — `src/model.ts` reads which from the id
  * — and both go over the same `AI` binding, so the deployment holds no model
  * credential either way and this turn's spend lands on the account's AI Gateway
- * balance. `@dynamicagents/core/model` carries why that beats the provider's
- * own endpoint. This agent's model coordinates and writes no code, so what it
- * has to be good at is calling tools over a long context.
+ * balance. `@dynamicagents/agents-core/model` carries why that beats the
+ * provider's own endpoint. This agent's model coordinates and writes no code,
+ * so what it has to be good at is calling tools over a long context.
  *
  * **Reasoning at `max`, for the quality of those calls.** OpenAI takes function
  * tools with reasoning only on its Responses API, which is where core sends an
@@ -223,8 +223,8 @@ export const CLAUDE_CODE_SESSION = {
    * next can use it.
    *
    * It is bought per turn, so it compounds over a session, at a multiple
-   * `@dynamicagents/plugins/claude-code` documents. Drop to `high` for volume,
-   * the way `claude-sonnet-5` is for the model.
+   * `@dynamicagents/agents-plugins/claude-code` documents. Drop to `high` for
+   * volume, the way `claude-sonnet-5` is for the model.
    *
    * Spelled as a level the CLI knows, because one it does not know is **warned
    * about on stderr and ignored**. `EffortLevel` is the type that catches that.
@@ -244,8 +244,8 @@ export const CLAUDE_CODE_SESSION = {
    * `timeoutMs` is what actually stops a run.
    *
    * No turn ceiling sits beside them because there is none to set —
-   * `@dynamicagents/plugins/claude-code` does not pass `--max-turns` at all, and
-   * its README carries the reason.
+   * `@dynamicagents/agents-plugins/claude-code` does not pass `--max-turns` at
+   * all, and its README carries the reason.
    */
   maxSubagentDepth: 1,
   maxConcurrentSubagents: 4,

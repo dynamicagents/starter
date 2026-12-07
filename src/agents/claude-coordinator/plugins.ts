@@ -2,13 +2,13 @@ import {
   restrictTools,
   type AgentPlugin,
   type PluginContext
-} from "@dynamicagents/core";
+} from "@dynamicagents/agents-core";
 import {
   computer,
   type SandboxComputerConfig
-} from "@dynamicagents/plugins/computer";
-import { repo } from "@dynamicagents/plugins/repo-github";
-import { browser } from "@dynamicagents/plugins/browser";
+} from "@dynamicagents/agents-plugins/computer";
+import { repo } from "@dynamicagents/agents-plugins/repo-github";
+import { browser } from "@dynamicagents/agents-plugins/browser";
 import {
   gitmodulesOf,
   sqlPoolStore,
@@ -17,7 +17,7 @@ import {
   worktreeSwitch,
   type SubtaskWorkspaces,
   type WorktreeCopy
-} from "@dynamicagents/plugins/worktrees";
+} from "@dynamicagents/agents-plugins/worktrees";
 import { SANDBOX_RECLAIM_MS } from "@/config";
 import { activeRepo, type ActiveRepo } from "@/workspace/active-repo";
 import {
@@ -58,8 +58,9 @@ export function place(
 
 /**
  * Stop a run's session in a sandbox. Returns once its CLI has left and its
- * last files are synced — `stopRun` in `@dynamicagents/plugins/sandbox` — so
- * what keeps its work commits nothing it is still writing.
+ * last files are synced — `stopRun` in
+ * `@dynamicagents/agents-plugins/sandbox` — so what keeps its work commits
+ * nothing it is still writing.
  */
 export async function stopSession(
   env: Env,
@@ -78,9 +79,10 @@ const NO_CREDENTIAL =
 /**
  * Admit a session: reopen the credential pool, so the session asks Anthropic
  * again rather than trusting a stored reset — `admit` in
- * `@dynamicagents/plugins/claude-code` says why. A spent pool still admits; the
- * session ends on the egress gateway's `429` naming the earliest reset. Only a
- * deployment with no credential is refused here, before anything is dispatched.
+ * `@dynamicagents/agents-plugins/claude-code` says why. A spent pool still
+ * admits; the session ends on the egress gateway's `429` naming the earliest
+ * reset. Only a deployment with no credential is refused here, before anything
+ * is dispatched.
  *
  * Asked of the sandbox the session runs in, because each keeps its own pool:
  * see `./sandbox.ts`.
@@ -94,7 +96,7 @@ export async function admitSession(env: Env, sandbox: string): Promise<void> {
 /**
  * What the worktrees say that names this agent's own tools: `claude_code`, its
  * `continue`, and the tools a session needs opened first. Every other sentence
- * about a worktree is `@dynamicagents/plugins/worktrees`' own.
+ * about a worktree is `@dynamicagents/agents-plugins/worktrees`' own.
  */
 const WORKTREE_COPY: WorktreeCopy = {
   noCheckout:
@@ -162,7 +164,7 @@ export const parentPlugins = (
   at: SandboxComputerConfig
 ): AgentPlugin<Env>[] => {
   const binding = env.CLAUDE_COORDINATOR_SANDBOX;
-  /** The writing sessions' worktrees: see `worktreeSwitch` in `@dynamicagents/plugins/worktrees`. */
+  /** The writing sessions' worktrees: see `worktreeSwitch` in `@dynamicagents/agents-plugins/worktrees`. */
   const worktrees = worktreeSwitch({
     active,
     pool: sqlPoolStore(ctx.storage),

@@ -2,11 +2,11 @@ import {
   credentialHost,
   type CredentialLease,
   type Lead
-} from "@dynamicagents/plugins/claude-code";
+} from "@dynamicagents/agents-plugins/claude-code";
 import {
   SandboxObjectBase,
   type SandboxObjectConfig
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 import { CLAUDE_COORDINATOR_SANDBOX_INSTANCE, SANDBOX_ADAPTER } from "@/config";
 import { INSTALL_PLAN } from "@/workspace/install-plan";
 import { sandboxConfigFor } from "@/workspace/container";
@@ -18,11 +18,11 @@ import { CLAUDE_COORDINATOR_EGRESS } from "./egress";
  * container per caller per repository, whose disk is the checkout, and the
  * Claude Code sessions that run in it.
  *
- * Everything a sandbox does is `@dynamicagents/plugins/sandbox`'s. What is this
- * agent's: the hosts its sessions reach (`./egress.ts`), and the Anthropic
- * credential pool those reach Anthropic with, in this object's own storage —
- * the egress leases from the sandbox a request came from, so the container
- * never holds a credential.
+ * Everything a sandbox does is `@dynamicagents/agents-plugins/sandbox`'s. What
+ * is this agent's: the hosts its sessions reach (`./egress.ts`), and the
+ * Anthropic credential pool those reach Anthropic with, in this object's own
+ * storage — the egress leases from the sandbox a request came from, so the
+ * container never holds a credential.
  */
 export class ClaudeCoordinatorSandbox
   extends SandboxObjectBase<Env>
@@ -72,8 +72,9 @@ export class ClaudeCoordinatorSandbox
 
   /**
    * Admit a session: forget the pool's marks, so its first model call asks
-   * Anthropic again — `admit` in `@dynamicagents/plugins/claude-code` says why.
-   * Called before a session is dispatched; see `admitSession` in `./plugins.ts`.
+   * Anthropic again — `admit` in `@dynamicagents/agents-plugins/claude-code`
+   * says why. Called before a session is dispatched; see `admitSession` in
+   * `./plugins.ts`.
    */
   async claudeAdmit(): Promise<Lead> {
     return this.#pool.admit();

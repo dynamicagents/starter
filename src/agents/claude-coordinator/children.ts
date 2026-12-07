@@ -3,33 +3,33 @@ import type {
   SubAgentPrepareContext,
   SubAgentSettleContext,
   SubAgentSpec
-} from "@dynamicagents/core";
-import { requireArtifactsStub } from "@dynamicagents/core/artifacts";
-import { SubAgent } from "@dynamicagents/core/subagent";
+} from "@dynamicagents/agents-core";
+import { requireArtifactsStub } from "@dynamicagents/agents-core/artifacts";
+import { SubAgent } from "@dynamicagents/agents-core/subagent";
 import {
   CLAUDE_CODE_AGENT,
   claudeCodeModel,
   type SandboxRuns,
   type SessionEnd,
   type SessionOutcome
-} from "@dynamicagents/plugins/claude-code";
+} from "@dynamicagents/agents-plugins/claude-code";
 import {
   sandboxName,
   sandboxNameFromRuntime,
   SANDBOX_RUNTIME_KEY,
   sessionAdvisory
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 import { CLAUDE_CODE_SESSION } from "@/config";
 import { transientChatError } from "@/model";
 import { sandboxShell } from "@/workspace/container";
-import { isBranchName } from "@dynamicagents/plugins/repo-github";
+import { isBranchName } from "@dynamicagents/agents-plugins/repo-github";
 import {
   placementRepo,
   readSubmodules,
   type RunRef,
   type SessionPlace,
   type SubtaskWorkspaces
-} from "@dynamicagents/plugins/worktrees";
+} from "@dynamicagents/agents-plugins/worktrees";
 import { activeRepo } from "@/workspace/active-repo";
 import { branchSession, recordBranchRun, type BranchScope } from "./branches";
 import {
@@ -98,11 +98,11 @@ import {
  * `claude-coordinator`'s sub-agents: a Claude Code session each, not a model loop.
  *
  * The session is the sub-agent's **model** — `claudeCodeModel` in
- * `@dynamicagents/plugins/claude-code` — so Think's recovery drives it: a run
- * cut by an eviction or a deploy is continued, and the model polls the
- * session, which the sandbox kept running, from where it stopped. What is here is this deployment's half: the
- * brief, the one warning for work left uncommitted, the report, and where each
- * session works.
+ * `@dynamicagents/agents-plugins/claude-code` — so Think's recovery drives it:
+ * a run cut by an eviction or a deploy is continued, and the model polls the
+ * session, which the sandbox kept running, from where it stopped. What is here
+ * is this deployment's half: the brief, the one warning for work left
+ * uncommitted, the report, and where each session works.
  */
 
 /**
@@ -288,7 +288,8 @@ export async function claimSession(
  * What a writing session leaves: a run that did not complete — failed or
  * canceled — keeps its work where a `continue` will find it, and every run's
  * worktree is recorded and freed. One whose work could not be secured is held
- * instead. See `keep` in `subtaskWorkspaces`, `@dynamicagents/plugins/worktrees`.
+ * instead. See `keep` in `subtaskWorkspaces`,
+ * `@dynamicagents/agents-plugins/worktrees`.
  *
  * A session that worked on a branch takes the parent's reads with it, so the
  * report and the files it describes are in front of the parent together. A
@@ -412,9 +413,9 @@ async function placeOnBranch(
 /**
  * Which of this caller's runs on a branch name are *this* branch's: the ones
  * placed where this session will be. Read the way `resolve` places the session
- * (see `subtaskWorkspaces` in `@dynamicagents/plugins/worktrees`): a worktree
- * of the selected repository's root, or the parent's own workspace when the
- * selection names no repository. See {@link BranchScope}.
+ * (see `subtaskWorkspaces` in `@dynamicagents/agents-plugins/worktrees`): a
+ * worktree of the selected repository's root, or the parent's own workspace
+ * when the selection names no repository. See {@link BranchScope}.
  */
 function branchScope(parent: {
   storage: DurableObjectStorage;
@@ -1316,8 +1317,8 @@ abstract class ClaudeCodeRun extends SubAgent<Env> {
    *
    * Nothing is discarded for a session stopped from outside: it did not choose
    * what it left, and whoever stopped it decides. `keep` in
-   * `@dynamicagents/plugins/worktrees` commits it, and a discard here would race
-   * that commit and lose the work it exists to keep.
+   * `@dynamicagents/agents-plugins/worktrees` commits it, and a discard here
+   * would race that commit and lose the work it exists to keep.
    */
   async #report(
     outcome: SessionOutcome,

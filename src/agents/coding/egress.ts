@@ -1,10 +1,10 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import type { EgressRoute } from "agents/harness/container";
-import { githubSandboxEgress } from "@dynamicagents/plugins/repo-github";
+import { githubSandboxEgress } from "@dynamicagents/agents-plugins/repo-github";
 import {
   sandboxEgress,
   type SandboxEgressRule
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 
 /**
  * What `coding`'s sandboxes may reach as the deployment: git, through GitHub's

@@ -6,7 +6,7 @@ import {
   gatewayLogFields,
   workersAIModel,
   type GatewayCorrelation
-} from "@dynamicagents/core/model";
+} from "@dynamicagents/agents-core/model";
 
 /**
  * The one model an agent or a sub-agent runs, as its `getModel()` returns it.
@@ -17,11 +17,11 @@ import {
  * handed the same fields, so a catalog slug's log row groups beside a Workers
  * AI one rather than beside nothing.
  *
- * Which arm is the id's to say, and the split is the one `@dynamicagents/core/model`
- * draws between its providers: a leading `@` is a Workers AI id, anything else
- * is the `"<provider>/<model>"` slug AI Gateway's provider catalog lists.
- * Both reach the gateway over the same `AI` binding, so neither needs a
- * credential this deployment would have to hold.
+ * Which arm is the id's to say, and the split is the one
+ * `@dynamicagents/agents-core/model` draws between its providers: a leading `@`
+ * is a Workers AI id, anything else is the `"<provider>/<model>"` slug AI
+ * Gateway's provider catalog lists. Both reach the gateway over the same `AI`
+ * binding, so neither needs a credential this deployment would have to hold.
  *
  * `sessionAffinity` is the object's name on both arms: every call an object
  * makes re-sends one history, so anything finer routes a call away from the

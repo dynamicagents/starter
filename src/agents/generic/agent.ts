@@ -1,8 +1,8 @@
 import type { ThinkModel } from "@cloudflare/think";
-import type { AgentPlugin } from "@dynamicagents/core";
-import { StepAgent } from "@dynamicagents/core/agent";
-import type { SubAgentClass } from "@dynamicagents/core/subagent";
-import type { StepJob } from "@dynamicagents/core/workflow";
+import type { AgentPlugin } from "@dynamicagents/agents-core";
+import { StepAgent } from "@dynamicagents/agents-core/agent";
+import type { SubAgentClass } from "@dynamicagents/agents-core/subagent";
+import type { StepJob } from "@dynamicagents/agents-core/workflow";
 import type { ContextConfig } from "agents/context";
 import type { LanguageModel } from "ai";
 import { GENERIC } from "@/config";
@@ -16,11 +16,11 @@ import { MEMORY, SOUL } from "./soul";
 /**
  * The generic agent: the flagship.
  *
- * The job, the turn and delegation are `@dynamicagents/core/agent`, and the A2A
- * task is `./host.ts`'s. What is actually *this agent* is the members below plus
- * `./plugins.ts`, `./soul.ts` and `./children.ts` — and `../coding/agent.ts`
- * is the same members with different answers. If adding a domain to an agent
- * needed more than that, the plugin contract would be wrong.
+ * The job, the turn and delegation are `@dynamicagents/agents-core/agent`, and
+ * the A2A task is `./host.ts`'s. What is actually *this agent* is the members
+ * below plus `./plugins.ts`, `./soul.ts` and `./children.ts` — and
+ * `../coding/agent.ts` is the same members with different answers. If adding a
+ * domain to an agent needed more than that, the plugin contract would be wrong.
  */
 export class GenericAgent extends StepAgent<Env> {
   protected readonly compactAfterTokens = GENERIC.compactAfterTokens;

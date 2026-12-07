@@ -31,7 +31,7 @@ const QUESTIONS = {
       },
       options: {
         type: "array",
-        // `MAX_ASK_OPTIONS`, from `@dynamicagents/core/agent`.
+        // `MAX_ASK_OPTIONS`, from `@dynamicagents/agents-core/agent`.
         minItems: 2,
         maxItems: 6,
         items: {

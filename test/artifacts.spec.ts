@@ -4,15 +4,18 @@ import { env } from "cloudflare:workers";
 // Why this constant comes from the SDK rather than through core: see
 // `test/tenants.spec.ts`.
 import { AGENT_CARD_PATH } from "@a2a-js/sdk";
-import { AGENT_ORIGIN, createAgentHarness } from "@dynamicagents/core/testing";
+import {
+  AGENT_ORIGIN,
+  createAgentHarness
+} from "@dynamicagents/agents-core/testing";
 import {
   ARTIFACTS_OBJECT_NAME,
   ARTIFACT_EVENTS,
   SESSION_TRANSCRIPT_KIND,
   mintArtifactToken,
   parseArtifactPath
-} from "@dynamicagents/core/artifacts";
-import type { ArtifactEntry } from "@dynamicagents/core/artifacts";
+} from "@dynamicagents/agents-core/artifacts";
+import type { ArtifactEntry } from "@dynamicagents/agents-core/artifacts";
 import worker from "@/index";
 import testWorker, { type TestEnv } from "./worker";
 

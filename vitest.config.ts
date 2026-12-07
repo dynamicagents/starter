@@ -5,10 +5,13 @@ import path from "node:path";
 import {
   GATEKEEPER_ORIGIN,
   TEST_AGENT_PRIVATE_JWK
-} from "@dynamicagents/core/testing/fixtures";
+} from "@dynamicagents/agents-core/testing/fixtures";
 // Node-realm half of the VCR harness: it reaches `node:fs` to read and write
 // cassettes, which workerd has no equivalent of.
-import { createVcr, recordFromEnv } from "@dynamicagents/core/testing/node";
+import {
+  createVcr,
+  recordFromEnv
+} from "@dynamicagents/agents-core/testing/node";
 // Writes the configuration the pool reads, derived from `wrangler.jsonc` on
 // every run. That module is the home of why the pool needs one of its own.
 import { writeTestWranglerConfig } from "./scripts/test-wrangler-config.mjs";
@@ -52,9 +55,9 @@ process.env.GITHUB_NAME ??= "";
 process.env.GITHUB_EMAIL ??= "";
 // `claude-coordinator`'s credential pool. Never real, and nothing in the suite reaches
 // Anthropic — the egress gateway is tested against a stubbed `fetch` in
-// `@dynamicagents/plugins`, and no spec here starts a session. One line per
-// entry in `wrangler.jsonc`'s `secrets.required`, since that list is what the
-// generated `Env` types as a definite string, and the pool only ever leaves
+// `@dynamicagents/agents-plugins`, and no spec here starts a session. One line
+// per entry in `wrangler.jsonc`'s `secrets.required`, since that list is what
+// the generated `Env` types as a definite string, and the pool only ever leaves
 // this Worker through the egress gateway.
 process.env.CLAUDE_CODE_OAUTH_TOKEN_1 ??= "sk-ant-oat01-test-1";
 process.env.CLAUDE_CODE_OAUTH_TOKEN_2 ??= "sk-ant-oat01-test-2";
@@ -187,6 +190,6 @@ export default defineConfig({
     hookTimeout: 60_000,
     // Node realm. Last chance to flush a cassette; each is already written when
     // its test releases it, so this is only a safety net.
-    globalSetup: ["@dynamicagents/core/testing/vcr-global-setup"]
+    globalSetup: ["@dynamicagents/agents-core/testing/vcr-global-setup"]
   }
 });

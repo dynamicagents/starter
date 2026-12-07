@@ -1,4 +1,4 @@
-import type { AgentManifest } from "@dynamicagents/core/a2a";
+import type { AgentManifest } from "@dynamicagents/agents-core/a2a";
 
 /**
  * The **stub** card served at `/.well-known/agent-card.json`.

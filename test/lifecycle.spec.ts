@@ -5,8 +5,8 @@ import {
   TERMINAL_CALLBACK_STATES,
   type AgentHarness,
   type CapturedCallback
-} from "@dynamicagents/core/testing";
-import type { HitlRequestData } from "@dynamicagents/core/a2a";
+} from "@dynamicagents/agents-core/testing";
+import type { HitlRequestData } from "@dynamicagents/agents-core/a2a";
 import { copy } from "@/copy";
 import worker, { waits, type TestEnv } from "./worker";
 

@@ -1,10 +1,11 @@
 # AGENTS.md — working in `coding-agents`
 
 This is Looping AI's coding agents: a deployment that composes
-[`@dynamicagents/core`](https://github.com/dynamicagents/core) (the mandatory
-foundation) and
-[`@dynamicagents/plugins`](https://github.com/dynamicagents/plugins) (optional
-capabilities) into one Worker, and `agents.loopingai.org` runs from its `main`.
+[`@dynamicagents/agents-core`](https://github.com/dynamicagents/agents-core)
+(the mandatory foundation) and
+[`@dynamicagents/agents-plugins`](https://github.com/dynamicagents/agents-plugins)
+(optional capabilities) into one Worker, and `agents.loopingai.org` runs from its
+`main`.
 The Worker is still named `da-starter`. It is not a template: a project of your
 own starts at `npm create dynamicagents`.
 
@@ -42,23 +43,23 @@ signal it belongs in core instead. If you find yourself writing the Durable
 Object a capability lives in — a container, its alarm, its install — that is the
 signal it belongs in plugins. `src/workspace/` holds only config, addresses and
 adapters for the sandboxes this Worker deploys; the object itself is
-`@dynamicagents/plugins/sandbox`.
+`@dynamicagents/agents-plugins/sandbox`.
 
 ---
 
 ## Where a thing goes
 
-| You are changing…                                     | It goes in                              |
-| ----------------------------------------------------- | --------------------------------------- |
-| what the model is told about a domain                 | the plugin that owns that domain        |
-| what the agent _is_                                   | `src/agents/<tenant>/soul.ts`           |
-| a step in a tenant's pipeline                         | `src/agents/<tenant>/workflow.ts`       |
-| a user-facing string, or guidance every soul shares   | `src/copy.ts`                           |
-| which capabilities an agent has                       | `src/agents/<tenant>/plugins.ts`        |
-| a sub-agent: its spec, where it works, what it leaves | `src/agents/<tenant>/children.ts`       |
-| model ids and compaction                              | `src/config.ts`                         |
-| the object a capability runs in                       | **`@dynamicagents/plugins`** — not here |
-| cancellation, recovery, idempotency, delegation       | **`@dynamicagents/core`** — not here    |
+| You are changing…                                     | It goes in                                     |
+| ----------------------------------------------------- | ---------------------------------------------- |
+| what the model is told about a domain                 | the plugin that owns that domain               |
+| what the agent _is_                                   | `src/agents/<tenant>/soul.ts`                  |
+| a step in a tenant's pipeline                         | `src/agents/<tenant>/workflow.ts`              |
+| a user-facing string, or guidance every soul shares   | `src/copy.ts`                                  |
+| which capabilities an agent has                       | `src/agents/<tenant>/plugins.ts`               |
+| a sub-agent: its spec, where it works, what it leaves | `src/agents/<tenant>/children.ts`              |
+| model ids and compaction                              | `src/config.ts`                                |
+| the object a capability runs in                       | **`@dynamicagents/agents-plugins`** — not here |
+| cancellation, recovery, idempotency, delegation       | **`@dynamicagents/agents-core`** — not here    |
 
 `src/copy.ts`, `src/config.ts` and `src/model.ts` sit at the top level because every
 agent shares them. An agent importing a _sibling's_ module is what `npm run
@@ -135,7 +136,7 @@ typechecking them — so run `check` before pushing.
 ### Across the three repos
 
 ```bash
-npm run link:local    # npm pack + tarball install from ../core, ../plugins
+npm run link:local    # npm pack + tarball install from ../agents-core, ../agents-plugins
 ```
 
 `npm pack` + tarball, deliberately — **not `npm link`**, which symlinks the checkout

@@ -1,9 +1,9 @@
-import type { ComputerToolsConfig } from "@dynamicagents/plugins/computer";
+import type { ComputerToolsConfig } from "@dynamicagents/agents-plugins/computer";
 import {
   sandboxExec,
   type SandboxExecHost,
   type SandboxObjectConfig
-} from "@dynamicagents/plugins/sandbox";
+} from "@dynamicagents/agents-plugins/sandbox";
 import { gitIdentity } from "./git-identity";
 
 /**
@@ -21,7 +21,7 @@ const INSTALL_GATE_MS = 180_000;
  *
  * Here rather than in either agent's `plugins.ts` because both say it: two
  * copies drift, and the drift is invisible. What a sub-agent is told about
- * working in the tree belongs to `@dynamicagents/plugins/computer`.
+ * working in the tree belongs to `@dynamicagents/agents-plugins/computer`.
  *
  * `delegate` is the sentence that differs, naming who does the work.
  */

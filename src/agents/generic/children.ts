@@ -1,6 +1,6 @@
 import type { ThinkModel } from "@cloudflare/think";
-import type { AgentPlugin, SubAgentSpec } from "@dynamicagents/core";
-import { SubAgent } from "@dynamicagents/core/subagent";
+import type { AgentPlugin, SubAgentSpec } from "@dynamicagents/agents-core";
+import { SubAgent } from "@dynamicagents/agents-core/subagent";
 import { z } from "zod";
 import { GENERIC } from "@/config";
 import { agentModel, transientChatError, turnTask } from "@/model";

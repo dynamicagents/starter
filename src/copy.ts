@@ -1,8 +1,8 @@
 import {
   ASK_USER_TOOL_NAME,
   CHECK_BACK_TOOL_NAME
-} from "@dynamicagents/core/agent";
-import type { A2ACopy } from "@dynamicagents/core/task";
+} from "@dynamicagents/agents-core/agent";
+import type { A2ACopy } from "@dynamicagents/agents-core/task";
 
 /**
  * The words this Worker's agents say that core refuses to write: what a person

@@ -8,8 +8,8 @@
  * header names a schema, never carries one. The credential and the hosts are
  * not here at all — they are the egress's, on the Worker side.
  */
-import { claudeCodeDaemonCli } from "@dynamicagents/plugins/claude-code/daemon";
-import { serveSandboxDaemon } from "@dynamicagents/plugins/sandbox/daemon";
+import { claudeCodeDaemonCli } from "@dynamicagents/agents-plugins/claude-code/daemon";
+import { serveSandboxDaemon } from "@dynamicagents/agents-plugins/sandbox/daemon";
 import { SESSION_SCHEMAS } from "./agents/claude-coordinator/schemas";
 import { CLAUDE_CODE_SESSION, SANDBOX_ADAPTER } from "./config";
 

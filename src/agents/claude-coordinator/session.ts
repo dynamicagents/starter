@@ -4,8 +4,10 @@ import type {
   SessionOutcome
 } from "@dynamicagents/agents-plugins/claude-code";
 import { MAX_ASK_OPTIONS } from "@dynamicagents/agents-core/agent";
+import { ownerTokenVariable } from "@dynamicagents/agents-plugins/repo-github";
 import { z } from "zod";
 import { CLAUDE_CODE_SESSION } from "@/config";
+import { GITHUB_TOKENS } from "@/workspace/github-tokens";
 
 /**
  * What a Claude Code session is told, and what its parent is told back.
@@ -65,8 +67,11 @@ export function sessionFooter(result: {
 
 /**
  * What a session is told about GitHub. `gh` and git present a placeholder and
- * the egress gateway swaps in the deployment's token — see `githubToken` in
- * `./claude-code.ts` — so both work and neither can leak it.
+ * the egress gateway swaps in the token of the organization a request is about
+ * (`./egress.ts`), so both work and neither can leak it. `GH_TOKEN` names the
+ * sandbox's own organization, which settles a `gh` call that names none, such
+ * as a GraphQL query; a call about another organization's repository takes
+ * that one's placeholder from `GH_TOKEN_<OWNER>`.
  *
  * Every session gets the first half. Only a writer on a branch gets the rules,
  * because only it pushes, and they are prompt-only: the token can do more than
@@ -76,7 +81,14 @@ const GITHUB_NOTE = `## GitHub
 
 \`gh\` and \`git\` are signed in to GitHub. The credential is held outside this
 container and added on the way out, so there is no token here to read or print. Use
-them to read issues, pull requests, reviews and CI.`;
+them to read issues, pull requests, reviews and CI.
+
+\`gh\` acts for this repository's organization. For a repository of another
+organization, prefix the command with that one's variable: ${Object.keys(
+  GITHUB_TOKENS
+)
+  .map((owner) => `\`GH_TOKEN=$${ownerTokenVariable(owner)} gh ...\``)
+  .join(" or ")}. Any other organization is out of reach.`;
 
 /**
  * The rules a writer works under, on its own branch or on the branches it was

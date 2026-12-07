@@ -34,7 +34,7 @@
     "@cloudflare/sandbox": "^1.0.1",
     "@cloudflare/think": "0.23.0",
     "@dynamicagents/agents-core": "^0.22.0",
-    "@dynamicagents/agents-plugins": "^0.22.0",
+    "@dynamicagents/agents-plugins": "^0.23.0",
     "agents": "^0.33.0",
     "ai": "^7.0.101",
     "just-bash": "^3.0.1",

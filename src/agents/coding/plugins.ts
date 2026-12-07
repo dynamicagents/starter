@@ -13,6 +13,7 @@ import {
 } from "@/workspace/container";
 import { sandboxGit } from "@/workspace/git";
 import { gitIdentity } from "@/workspace/git-identity";
+import { GITHUB_TOKEN_SECRETS, githubToken } from "@/workspace/github-tokens";
 import { hostScratch } from "@/workspace/scratch";
 
 /**
@@ -77,8 +78,9 @@ export const parentPlugins = (
       // own — a shell here is a function, not a tool.
       exec: shell,
       // Clone, fetch and push: the container's git, with a placeholder the
-      // egress swaps for `GITHUB_TOKEN` on the Worker side, so the container
-      // never holds the credential — see `@/workspace/git.ts`.
+      // egress swaps for the repository's organization's token on the Worker
+      // side, so the container never holds the credential. See
+      // `@/workspace/git.ts`.
       git: sandboxGit({
         binding: env.CODING_SANDBOX,
         // The same name the shell resolves, and it has to be: a push acting on
@@ -86,9 +88,11 @@ export const parentPlugins = (
         // that other checkout happened to contain.
         sandboxName: at.sandboxName
       }),
-      // Still needed, and now only for `repo_open_pr` — the one credentialed
-      // call this side makes directly.
-      token: () => env.GITHUB_TOKEN,
+      // For the calls this side makes directly, opening the pull request among
+      // them: the token of the repository's organization, as
+      // `@/workspace/github-tokens.ts` maps them.
+      token: githubToken(env),
+      tokenSecrets: GITHUB_TOKEN_SECRETS,
       author,
 
       // The two hooks that make per-repository workspaces work, and the order

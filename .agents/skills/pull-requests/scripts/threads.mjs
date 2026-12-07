@@ -15,8 +15,8 @@ Usage: node threads.mjs <repo> <pr>
 
 Print every unresolved review thread on the pull request, one JSON object per
 line: { id, path, line, author, body, url }, from the thread's first comment.
-No output means no thread is open. <repo> is owner/name, or a name in
-dynamicagents.
+No output means no thread is open. <repo> is owner/name, or a bare name owned
+by the owner of this repository's origin on GitHub (dynamicagents without one).
 `);
 
 const [repoArg, prArg] = process.argv.slice(2).filter((a) => !a.startsWith("-"));

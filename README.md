@@ -4,7 +4,7 @@
 
 Zero-trust A2A, a durable task lifecycle, delegation to sub-agents, and one
 continuous, searchable conversation per caller — composed into one Worker on
-Cloudflare, which follows this repo's `main`. The Worker is named `da-starter`.
+Cloudflare, which follows this repo's `main`. The Worker is named `coding-agents`.
 
 This is Looping AI's own deployment, not a template. To build on the same framework,
 run **`npm create dynamicagents`**, which scaffolds gates, leaders and agents of your own.

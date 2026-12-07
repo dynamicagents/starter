@@ -23,7 +23,7 @@ import type { AgentManifest } from "@dynamicagents/agents-core/a2a";
  * a client that picked one from here would have no way to act on it.
  */
 export const hostManifest: AgentManifest = {
-  name: "da-starter",
+  name: "coding-agents",
   description:
     "Hosts several Dynamic Agents behind one A2A endpoint. This card describes " +
     "the deployment rather than any one agent — call GetExtendedAgentCard with " +

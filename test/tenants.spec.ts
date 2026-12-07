@@ -112,7 +112,7 @@ describe("discovery", () => {
     }>();
 
     // It describes the deployment, not an agent, and names no tenant.
-    expect(card.name).toBe("da-starter");
+    expect(card.name).toBe("coding-agents");
     expect(card.supportedInterfaces[0].tenant ?? "").toBe("");
     expect(card.supportedInterfaces[0].url).toBe(`${AGENT_ORIGIN}/a2a`);
     // …and advertises the only route to a real agent's card.

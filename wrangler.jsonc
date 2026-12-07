@@ -13,7 +13,7 @@
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "da-starter",
+  "name": "coding-agents",
   "main": "src/index.ts",
   "compatibility_date": "2026-07-06",
   "compatibility_flags": ["nodejs_compat"],
@@ -123,13 +123,21 @@
     // `@dynamicagents/agents-plugins/sandbox`, at `SANDBOX_INSTANCE` and
     // `CLAUDE_COORDINATOR_SANDBOX_INSTANCE`. A new image reaches a sandbox at
     // its next start; a running one keeps its own.
+    //
+    // Each is named rather than left to wrangler's default, which is the
+    // Worker's name and the class. These applications were created while the
+    // Worker was `da-starter`, and renaming the Worker renamed neither: a
+    // derived name would send the deploy looking for an application that does
+    // not exist, instead of the one that runs this class's containers.
     {
+      "name": "da-starter-codingsandbox",
       "class_name": "CodingSandbox",
       "scheduling_policy": "durable_object",
       "images": { "app": { "dockerfile": "./Dockerfile" } },
       "observability": { "logs": { "enabled": true } }
     },
     {
+      "name": "da-starter-claudecoordinatorsandbox",
       "class_name": "ClaudeCoordinatorSandbox",
       "scheduling_policy": "durable_object",
       "images": {

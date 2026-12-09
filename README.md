@@ -31,7 +31,7 @@ npm install
 npm run keygen          # one key for the deployment — see .env.example
 ```
 
-Put the key and `GATEKEEPER_ORIGINS` in `.env` before starting — the Worker reads both
+Put the key and `GATE_ORIGINS` in `.env` before starting — the Worker reads both
 on its first request ([`.env.example`](.env.example) documents every secret,
 including the coder-only ones):
 
@@ -57,7 +57,7 @@ npx wrangler r2 bucket create da-sandbox-backups
 npm run deploy
 ```
 
-Register each agent with your gatekeeper using the **same endpoint** and its own
+Register each agent with your gate using the **same endpoint** and its own
 **tenant id**:
 
 | endpoint                    | tenant id            |
@@ -134,11 +134,11 @@ createA2AWorker<Env>({
 ```
 
 Nothing else has to be told. The cards' `supportedInterfaces[0].url` is built as
-`${origin}${rpcPath}`, each card's `jku` points at `jwksPath`, and the gatekeeper-token
+`${origin}${rpcPath}`, each card's `jku` points at `jwksPath`, and the gate-token
 `audience` defaults to that same `${origin}${rpcPath}` — so the path served, the path
 advertised, and the audience tokens must be minted for stay in step by construction.
 
-What does _not_ follow automatically is the **gatekeeper's registration**, which has to name
+What does _not_ follow automatically is the **gate's registration**, which has to name
 the endpoint this deployment actually serves: that URL is the `aud` its tokens carry. Change
 `rpcPath` on an already-registered agent and every request 401s until it is re-registered.
 
@@ -146,7 +146,7 @@ the endpoint this deployment actually serves: that URL is the `aud` its tokens c
 
 That is what this repo did first, and it cannot work. The AgentCard lives at a **well-known
 URI**, which RFC 8615 defines per-authority, so only one card per origin is discoverable at
-the path A2A registered with IANA. A gatekeeper resolving `/.well-known/agent-card.json`
+the path A2A registered with IANA. A gate resolving `/.well-known/agent-card.json`
 against the origin found whichever agent owned the bare path and pinned _its_ key for every
 agent here — so the rest registered under a name and key that were not theirs, and their
 push callbacks were rejected after the model work was already done.
@@ -174,16 +174,16 @@ Each agent used to hold its own signing key, which never bought anything: they s
 Worker and an `env`, so each could always read the others'. The card is per-origin and so
 is the key.
 
-What separates them is the gatekeeper token's **tenant claim**, checked against the tenant the
+What separates them is the gate token's **tenant claim**, checked against the tenant the
 request addressed. That is a real boundary — it is cryptographic, and it holds even though
 they share an audience. Without it `tenant` would be an unauthenticated field in the
 request body, and a token minted for one agent would work against any sibling.
 
-> **This needs a gatekeeper that mints the tenant claim and registers agents with a tenant
-> id** ([slack-gatekeeper#62](https://github.com/dynamicagents/slack-gatekeeper/pull/62)).
+> **This needs a gate that mints the tenant claim and registers agents with a tenant
+> id** ([slack-gate#62](https://github.com/Looping-AI/slack-gate/pull/62)).
 > Both sides take the claim names from `@dynamicagents/g2a-protocol` rather than spelling
 > them out, and that package exists for exactly this reason: when the two disagree the
-> failure is silent. The gatekeeper writes a tenant claim core never reads, core compares an
+> failure is silent. The gate writes a tenant claim core never reads, core compares an
 > empty tenant against the one the body addressed, and **every request 401s** — with neither
 > build noticing, because each side is internally consistent on its own. So the two do not
 > interoperate across a change to either, and they deploy together with registered agents

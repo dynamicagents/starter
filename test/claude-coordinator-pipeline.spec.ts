@@ -122,7 +122,7 @@ async function cancel(harness: AgentHarness, taskId: string) {
 describe("a task is one step", () => {
   it("runs the whole task on the caller's agent", async () => {
     const { harness } = setup("one-step");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const task = await harness.send("delegate:sleep:1");
     await using instance = await introspectWorkflowInstance(
       testEnv.TEST_CLAUDE_COORDINATOR_WORKFLOW,
@@ -142,7 +142,7 @@ describe("a task is one step", () => {
 
   it("runs a failed step once more, briefed as a retry", async () => {
     const { harness } = setup("retry");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const task = await harness.send("flaky");
     await using instance = await introspectWorkflowInstance(
       testEnv.TEST_CLAUDE_COORDINATOR_WORKFLOW,
@@ -158,7 +158,7 @@ describe("a task is one step", () => {
 
   it("relays a question, and finishes on its answer", async () => {
     const { harness } = setup("ask");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const task = await harness.send("ask:which one?");
     const asked = await question(harness, task.id);
     expect(asked.questions[0]?.prompt).toBe("which one?");
@@ -172,7 +172,7 @@ describe("a task is one step", () => {
 describe("a plan", () => {
   it("is written by a planning session in the background", async () => {
     const { harness } = setup("plan");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const task = await harness.send("plan:sleep:1");
 
     const done = await harness.waitForTerminal(task.id);
@@ -187,7 +187,7 @@ describe("a plan", () => {
    */
   it("is put to the caller with its link, and locked once approved", async () => {
     const { harness, coder } = setup("approve");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const id = await coder.openPlan();
     const artifacts = requireArtifactsStub(testEnv);
     await artifacts.addEntry(id, { label: "plan", text: "# Plan\n\nthe plan" });
@@ -215,7 +215,7 @@ describe("a plan", () => {
 
   it("takes a message that joins its task while the approval waits", async () => {
     const { harness, coder } = setup("join");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const id = await coder.openPlan();
     await requireArtifactsStub(testEnv).addEntry(id, {
       label: "plan",
@@ -226,7 +226,7 @@ describe("a plan", () => {
     const asked = await question(harness, task.id);
     await harness.waitForState(task.id, "TASK_STATE_INPUT_REQUIRED");
 
-    // Sent onto the open task, as the gatekeeper sends a thread's next message.
+    // Sent onto the open task, as the gate sends a thread's next message.
     const joined = await harness.send("echo:any news?", { taskId: task.id });
     expect(joined.id).toBe(task.id);
     await until(
@@ -245,7 +245,7 @@ describe("a plan", () => {
 
   it("is not put to the caller when it is not theirs", async () => {
     const { harness } = setup("approve-foreign");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     // A plan another caller's agent opened: its link may have been shared, but
     // it is not this caller's to approve.
     const other = setup("approve-owner");
@@ -270,7 +270,7 @@ describe("a plan", () => {
 describe("stopping", () => {
   it("cancels while a session runs: no callback, the instance ends", async () => {
     const { harness } = setup("cancel");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const task = await harness.send("delegate:sleep:30");
     await until(
       "the session",
@@ -289,7 +289,7 @@ describe("stopping", () => {
 
   it("cancels at an approval", async () => {
     const { harness, coder } = setup("cancel-approval");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const id = await coder.openPlan();
     const task = await harness.send(`approve:${id}`);
     await question(harness, task.id);
@@ -304,7 +304,7 @@ describe("stopping", () => {
 
   it("tells the agent an approval expired, and finishes on what it says", async () => {
     const { harness, coder } = setup("expire");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
     const id = await coder.openPlan();
     const task = await harness.send(`approve:${id}`);
     const asked = await question(harness, task.id);

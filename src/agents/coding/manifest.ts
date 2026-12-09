@@ -29,7 +29,7 @@ export const manifest: AgentManifest = {
       // Empty means "inherit the card's defaultInput/OutputModes".
       inputModes: [],
       outputModes: [],
-      // Empty means "inherit the card-level requirement" (the gatekeeper JWT).
+      // Empty means "inherit the card-level requirement" (the gate JWT).
       securityRequirements: []
     },
     {

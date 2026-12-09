@@ -13,7 +13,7 @@ import worker, { waits, type TestEnv } from "./worker";
 /**
  * Each one-step tenant's A2A lifecycle, driven end to end through core's edge,
  * its host and its pipeline, on a scripted model: every scenario goes in as a
- * gatekeeper-signed `SendMessage` and comes out as push callbacks.
+ * gate-signed `SendMessage` and comes out as push callbacks.
  *
  * Core's own suite holds the lifecycle itself. What is checked here is that each
  * agent is wired into it: its host runs its pipeline on it, its plugins start,
@@ -128,7 +128,7 @@ async function cancel(harness: AgentHarness, tenant: string, taskId: string) {
 describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
   it("answers a turn and calls back exactly once", async () => {
     const harness = harnessFor(tenant, "turn");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     const accepted = await harness.send("echo:hello there");
     const done = await harness.waitForTerminal(accepted.id);
@@ -140,7 +140,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
 
   it("runs a failed turn once more, briefed as a retry", async () => {
     const harness = harnessFor(tenant, "flaky");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     const accepted = await harness.send("flaky");
     const done = await harness.waitForTerminal(accepted.id);
@@ -152,7 +152,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
 
   it("fails a turn that errors twice, in this deployment's words", async () => {
     const harness = harnessFor(tenant, "boom");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     const accepted = await harness.send("boom");
     const failed = await harness.waitForTerminal(accepted.id);
@@ -162,7 +162,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
 
   it("parks on a question, and completes once it is answered", async () => {
     const harness = harnessFor(tenant, "ask");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     const accepted = await harness.send("ask:which one?");
     const question = await asked(harness, accepted.id);
@@ -178,13 +178,13 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
 
   it("takes a message that joins its task while a question waits", async () => {
     const harness = harnessFor(tenant, "join");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     const accepted = await harness.send("ask:which one?");
     const question = await asked(harness, accepted.id);
     await harness.waitForState(accepted.id, "TASK_STATE_INPUT_REQUIRED");
 
-    // Sent onto the open task, as the gatekeeper sends a thread's next message.
+    // Sent onto the open task, as the gate sends a thread's next message.
     const joined = await harness.send("echo:any news?", {
       taskId: accepted.id
     });
@@ -207,7 +207,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
 
   it("cancels a turn that is still running, and never calls back as done", async () => {
     const harness = harnessFor(tenant, "cancel");
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     const from = waits.length;
     const accepted = await harness.send("wait:20");
@@ -247,7 +247,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
   if (background) {
     it("keeps the task working while its sub-agent runs, then answers once", async () => {
       const harness = harnessFor(tenant, "background");
-      using _ = harness.interceptGatekeeper();
+      using _ = harness.interceptGate();
 
       const accepted = await harness.send("delegate:sleep:1");
       const done = await harness.waitForTerminal(accepted.id);
@@ -262,7 +262,7 @@ describe.each(TENANTS)("$tenant", ({ tenant, background }) => {
   } else {
     it("waits for its sub-agent in the same turn, and answers with its result", async () => {
       const harness = harnessFor(tenant, "awaited");
-      using _ = harness.interceptGatekeeper();
+      using _ = harness.interceptGate();
 
       const accepted = await harness.send("delegate:sleep:1");
       const done = await harness.waitForTerminal(accepted.id);

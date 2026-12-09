@@ -3,7 +3,7 @@ import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import path from "node:path";
 // Runs in Node: the realm-neutral slice, never the `/testing` barrel.
 import {
-  GATEKEEPER_ORIGIN,
+  GATE_ORIGIN,
   TEST_AGENT_PRIVATE_JWK
 } from "@dynamicagents/agents-core/testing/fixtures";
 // Node-realm half of the VCR harness: it reaches `node:fs` to read and write
@@ -34,9 +34,9 @@ const wranglerConfigPath = writeTestWranglerConfig(import.meta.dirname);
 // (wrangler.jsonc) from `process.env` into the worker `env`.
 //
 // One key for the whole deployment, in tests as in production — the card is
-// per-origin, so the key the gatekeeper pins is too.
+// per-origin, so the key the gate pins is too.
 process.env.A2A_SIGNING_KEY ??= JSON.stringify(TEST_AGENT_PRIVATE_JWK);
-process.env.GATEKEEPER_ORIGINS ??= JSON.stringify([GATEKEEPER_ORIGIN]);
+process.env.GATE_ORIGINS ??= JSON.stringify([GATE_ORIGIN]);
 // Both coders'. Never real: nothing in the suite reaches GitHub — the repo tools
 // are tested against an injected `exec`. It exists only so `secrets.required` is
 // satisfied and the pool stops warning.

@@ -33,7 +33,7 @@
   // tidiness. Core derives the card's interface URL, its `jku` and the token
   // audience it verifies from `new URL(request.url).origin` — see
   // `src/index.ts`. A second origin therefore advertises a second audience, and
-  // a gatekeeper token minted for this one does not verify against it. It could
+  // a gate token minted for this one does not verify against it. It could
   // only ever serve a card nobody can call.
   "workers_dev": false,
   "routes": [{ "pattern": "agents.loopingai.org", "custom_domain": true }],
@@ -400,7 +400,7 @@
   "secrets": {
     "required": [
       "A2A_SIGNING_KEY",
-      "GATEKEEPER_ORIGINS",
+      "GATE_ORIGINS",
       // Both coders. One fine-grained token per GitHub organization the agents
       // work in, because one reaches a single owner; each needs contents and
       // pull-request write. Which owner each is for is

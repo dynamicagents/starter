@@ -82,7 +82,7 @@ export const CODE: SubAgentSpec<{ task: string }> = {
     // Explicit because the task is the *only* channel that carries it. A
     // sub-agent left to guess opens with `find / -maxdepth 3 -iname README.md`,
     // searching the filesystem root for its own repository.
-    "State the working directory in the task — the path `repo_clone` reported, e.g. `/workspace/slack-gatekeeper`, or the one `scratch_open` reported. A sub-agent that is not told where to work will go looking for it.",
+    "State the working directory in the task — the path `repo_clone` reported, e.g. `/workspace/slack-gate`, or the one `scratch_open` reported. A sub-agent that is not told where to work will go looking for it.",
     "Prefer one well-scoped task over several. Sub-agents share one checkout, so two of them editing the same files conflict rather than parallelise — split only along genuinely independent lines, such as investigating a failure in one module while another area is being read."
   ].join("\n"),
   inputSchema: z.object({

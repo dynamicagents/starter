@@ -6,7 +6,7 @@ import type { AgentManifest } from "@dynamicagents/agents-core/a2a";
  * agent's tenant id) and the security scheme. Served via `GetExtendedAgentCard`,
  * since the well-known path carries the deployment's stub card.
  *
- * Names no model. A card is what a gatekeeper operator reads to decide what to
+ * Names no model. A card is what a gate operator reads to decide what to
  * route here, and what belongs on it is what they can act on: this one takes a
  * change to a merge-ready pull request, review and CI included, and asks the
  * person only what nobody else can answer.
@@ -34,7 +34,7 @@ export const manifest: AgentManifest = {
       // Empty means "inherit the card's defaultInput/OutputModes".
       inputModes: [],
       outputModes: [],
-      // Empty means "inherit the card-level requirement" (the gatekeeper JWT).
+      // Empty means "inherit the card-level requirement" (the gate JWT).
       securityRequirements: []
     },
     {

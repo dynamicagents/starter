@@ -47,7 +47,8 @@ process.env.GATE_ORIGINS ??= JSON.stringify([GATE_ORIGIN]);
 // This Worker's *own* origin has no line here on purpose either: core discovers
 // it from the `jku` on each turn, so there is nothing to answer — and a default
 // here would hide the case an operator actually hits.
-process.env.GITHUB_TOKEN ??= "test-token";
+process.env.GITHUB_TOKEN_DYNAMICAGENTS ??= "test-token-dynamicagents";
+process.env.GITHUB_TOKEN_LOOPING_AI ??= "test-token-looping-ai";
 // The identity half of the same setup, left blank on purpose: that satisfies
 // `secrets.required` while exercising the same `|| "da-coder"` fallback a
 // real deploy takes when an operator leaves them unset.

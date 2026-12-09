@@ -401,14 +401,19 @@
     "required": [
       "A2A_SIGNING_KEY",
       "GATE_ORIGINS",
-      // Both coders. `GITHUB_TOKEN` needs contents and pull-request write.
+      // Both coders. One fine-grained token per GitHub organization the agents
+      // work in, because one reaches a single owner; each needs contents and
+      // pull-request write. Which owner each is for is
+      // `src/workspace/github-tokens.ts`, and an organization added there adds
+      // its secret here.
       //
-      // Read on the Worker side only — by `/repo-github`'s API calls and by the
-      // sandbox egress, which swaps it in for the placeholder a container holds
-      // — so it never enters a container.
-      "GITHUB_TOKEN",
-      // The git identity behind those commits — same requirement as
-      // GITHUB_TOKEN above. See `.env.example` for what each configures.
+      // Read on the Worker side only, by `/repo-github`'s API calls and by the
+      // sandbox egress, which swaps one in for the placeholder a container
+      // holds, so none enters a container.
+      "GITHUB_TOKEN_DYNAMICAGENTS",
+      "GITHUB_TOKEN_LOOPING_AI",
+      // The git identity behind those commits, with the same requirement as
+      // the tokens above. See `.env.example` for what each configures.
       "GITHUB_NAME",
       "GITHUB_EMAIL",
 

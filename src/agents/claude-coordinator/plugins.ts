@@ -27,6 +27,7 @@ import {
 } from "@/workspace/container";
 import { sandboxGit } from "@/workspace/git";
 import { gitIdentity } from "@/workspace/git-identity";
+import { GITHUB_TOKEN_SECRETS, githubToken } from "@/workspace/github-tokens";
 import { hostScratch } from "@/workspace/scratch";
 import { claudeCoordinator } from "./definition";
 
@@ -186,14 +187,17 @@ export const parentPlugins = (
       // own — a shell here is a function, not a tool.
       exec: shell,
       // Clone, fetch and push: the container's git, with a placeholder the
-      // egress swaps for `GITHUB_TOKEN` on the Worker side, so the container
-      // never holds the credential — see `@/workspace/git.ts`.
+      // egress swaps for the repository's organization's token on the Worker
+      // side, so the container never holds the credential. See
+      // `@/workspace/git.ts`.
       git: sandboxGit({ binding, sandboxName: at.sandboxName }),
-      // For the GitHub reads the coordinator watches a pull request with.
-      token: () => env.GITHUB_TOKEN,
+      // For the GitHub reads the coordinator watches a pull request with, as
+      // the repository's organization: `@/workspace/github-tokens.ts`.
+      token: githubToken(env),
+      tokenSecrets: GITHUB_TOKEN_SECRETS,
       author,
       // The coordinator reads; the sessions write. A pull request, its review
-      // and its replies are a session's — see `githubToken` in `./claude-code.ts`.
+      // and its replies are a session's, as the account `./egress.ts` gives it.
       tools: [
         "repo_clone",
         "repo_issue_view",

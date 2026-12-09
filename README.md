@@ -259,9 +259,11 @@ across tasks until it moves them with `repo_worktree`. Where they run is a conte
 block re-read every turn, so a move never goes unannounced.
 
 GitHub is reached as the deployment's account: a session's `gh` and git present a
-placeholder, and the egress swaps in `GITHUB_TOKEN` for GitHub's hosts only — and never
-lets a push update a repository's default branch.
-[`.env.example`](.env.example) says how to scope that token.
+placeholder, and the egress swaps in the token of the repository's organization for
+GitHub's hosts only, and never lets a push update a repository's default branch.
+[`src/workspace/github-tokens.ts`](src/workspace/github-tokens.ts) names the
+organizations and their secrets, and [`.env.example`](.env.example) says how to scope
+each token.
 
 ### The two coders need one thing the others do not
 

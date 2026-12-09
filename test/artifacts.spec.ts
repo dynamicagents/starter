@@ -168,7 +168,7 @@ describe("a sub-agent's notes reach the thread as one link", () => {
         kind: "custom"
       }
     });
-    using _ = harness.interceptGatekeeper();
+    using _ = harness.interceptGate();
 
     // The child narrates "working on sleep:1" as it calls a tool: a note.
     const accepted = await harness.send("delegate:sleep:1");

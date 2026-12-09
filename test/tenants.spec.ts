@@ -12,10 +12,10 @@ import { env } from "cloudflare:workers";
 import { AGENT_CARD_PATH, A2A_PROTOCOL_VERSION } from "@a2a-js/sdk";
 import {
   AGENT_ORIGIN,
-  GATEKEEPER_ORIGIN,
+  GATE_ORIGIN,
   TEST_AGENT_PRIVATE_JWK,
-  gatekeeperPublicJwks,
-  makeGatekeeperToken
+  gatePublicJwks,
+  makeGateToken
 } from "@dynamicagents/agents-core/testing";
 import worker from "@/index";
 
@@ -66,7 +66,7 @@ const getExtendedCard = (tenant: string) => ({
  * real caller identity, as a gate always mints.
  */
 const tokenFor = (tenant: string) =>
-  makeGatekeeperToken({ audience: `${AGENT_ORIGIN}/a2a`, tenant });
+  makeGateToken({ audience: `${AGENT_ORIGIN}/a2a`, tenant });
 
 /**
  * The same, minus the caller `key`. Used only where a spec wants the call to
@@ -74,7 +74,7 @@ const tokenFor = (tenant: string) =>
  * rejected one never reaches the identity check.
  */
 const keylessTokenFor = (tenant: string) =>
-  makeGatekeeperToken({
+  makeGateToken({
     audience: `${AGENT_ORIGIN}/a2a`,
     tenant,
     identity: { name: "anonymous" }
@@ -85,8 +85,8 @@ beforeAll(() => {
   // else is refused before it reaches the network.
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : String(input);
-    if (url === `${GATEKEEPER_ORIGIN}/.well-known/jwks.json`) {
-      return new Response(gatekeeperPublicJwks(), {
+    if (url === `${GATE_ORIGIN}/.well-known/jwks.json`) {
+      return new Response(gatePublicJwks(), {
         headers: { "content-type": "application/json" }
       });
     }

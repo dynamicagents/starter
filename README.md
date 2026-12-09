@@ -31,7 +31,7 @@ npm install
 npm run keygen          # one key for the deployment — see .env.example
 ```
 
-Put the key and `GATEKEEPER_ORIGINS` in `.env` before starting — the Worker reads both
+Put the key and `GATE_ORIGINS` in `.env` before starting — the Worker reads both
 on its first request ([`.env.example`](.env.example) documents every secret,
 including the coder-only ones):
 

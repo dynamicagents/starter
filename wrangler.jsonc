@@ -400,7 +400,7 @@
   "secrets": {
     "required": [
       "A2A_SIGNING_KEY",
-      "GATEKEEPER_ORIGINS",
+      "GATE_ORIGINS",
       // Both coders. `GITHUB_TOKEN` needs contents and pull-request write.
       //
       // Read on the Worker side only — by `/repo-github`'s API calls and by the

@@ -239,7 +239,7 @@ export interface WaitCall {
 
 /**
  * Every wait so far, in call order. The Durable Objects share this module with
- * the spec, which is also how `interceptGatekeeper`'s `fetch` stub catches their
+ * the spec, which is also how `interceptGate`'s `fetch` stub catches their
  * callbacks.
  *
  * **What crosses is a field each side polls, never a promise either side

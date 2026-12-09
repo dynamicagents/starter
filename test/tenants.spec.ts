@@ -12,9 +12,8 @@ import { env } from "cloudflare:workers";
 import { AGENT_CARD_PATH, A2A_PROTOCOL_VERSION } from "@a2a-js/sdk";
 import {
   AGENT_ORIGIN,
-  GATE_ORIGIN,
   TEST_AGENT_PRIVATE_JWK,
-  gatePublicJwks,
+  gateJwksResponse,
   makeGateToken
 } from "@dynamicagents/agents-core/testing";
 import worker from "@/index";
@@ -81,16 +80,14 @@ const keylessTokenFor = (tenant: string) =>
   });
 
 beforeAll(() => {
-  // The gate's public JWKS, so a token can actually be verified. Everything
-  // else is refused before it reaches the network.
+  // Every fixture gate's public JWKS, so a token can actually be verified, and
+  // core's helper rather than one origin and path spelled here: verification
+  // fetches the `jku` of whoever signed, and the path belongs to
+  // `@dynamicagents/g2a-protocol`. Everything else is refused before it reaches
+  // the network.
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : String(input);
-    if (url === `${GATE_ORIGIN}/.well-known/jwks.json`) {
-      return new Response(gatePublicJwks(), {
-        headers: { "content-type": "application/json" }
-      });
-    }
-    return new Response("not found", { status: 404 });
+    return gateJwksResponse(url) ?? new Response("not found", { status: 404 });
   });
 });
 

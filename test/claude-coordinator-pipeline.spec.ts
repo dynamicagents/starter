@@ -162,14 +162,24 @@ describe("a task is one step", () => {
     const task = await harness.send("ask:which one?");
     const asked = await question(harness, task.id);
     expect(asked.questions[0]?.prompt).toBe("which one?");
-    await harness.answer(task.id, asked.requestId, {
-      q1: { optionIds: ["q1.o1"] }
-    });
+    await harness.answer(
+      task.id,
+      asked.requestId,
+      { q1: { optionIds: ["q1.o1"] } },
+      { words: "Yes" }
+    );
     expect((await harness.waitForTerminal(task.id)).text).toBe("Yes");
   });
 });
 
 describe("a plan", () => {
+  /**
+   * What the model reads of an approval, and so what it echoes: the gate's
+   * words, then core's note of what it recorded.
+   */
+  const APPROVED =
+    'Approve\n\nThe answer to "Approve the plan?" was recorded as an approval.';
+
   it("is written by a planning session in the background", async () => {
     const { harness } = setup("plan");
     using _ = harness.interceptGate();
@@ -202,11 +212,14 @@ describe("a plan", () => {
         artifact: { id, url: expect.stringMatching(new RegExp(`/a/${id}$`)) }
       }
     ]);
-    await harness.answer(task.id, asked.requestId, {
-      q1: { optionIds: ["approve"] }
-    });
+    await harness.answer(
+      task.id,
+      asked.requestId,
+      { q1: { optionIds: ["approve"] } },
+      { words: "Approve" }
+    );
 
-    expect((await harness.waitForTerminal(task.id)).text).toBe("Approved.");
+    expect((await harness.waitForTerminal(task.id)).text).toBe(APPROVED);
     expect(await artifacts.artifactState(id)).toMatchObject({
       status: "approved",
       locked: true
@@ -237,10 +250,13 @@ describe("a plan", () => {
     );
     expect(terminals(harness, task.id)).toHaveLength(0);
 
-    await harness.answer(task.id, asked.requestId, {
-      q1: { optionIds: ["approve"] }
-    });
-    expect((await harness.waitForTerminal(task.id)).text).toBe("Approved.");
+    await harness.answer(
+      task.id,
+      asked.requestId,
+      { q1: { optionIds: ["approve"] } },
+      { words: "Approve" }
+    );
+    expect((await harness.waitForTerminal(task.id)).text).toBe(APPROVED);
   });
 
   it("is not put to the caller when it is not theirs", async () => {

@@ -15,6 +15,7 @@
  * arrives.
  */
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { parseEnv } from "node:util";
 
@@ -34,6 +35,8 @@ Read the Cloudflare account a deployment runs on, with CLOUDFLARE_API_TOKEN, a
 read-only token, and CLOUDFLARE_ACCOUNT_ID from ${ENV_FILE} in the working
 directory, or from the environment when there is no ${ENV_FILE}.
 
+  init                                   write an empty ${ENV_FILE} to fill in,
+                                         where git ignores it
   verify                                 check the token
   logs [--since 1h] [--worker <name>]    Worker logs
        [--level error] [--grep <text>]
@@ -95,9 +98,8 @@ function credentials() {
   const missing = KEYS.filter((key) => !process.env[key]);
   if (missing.length === KEYS.length)
     die(
-      `no ${ENV_FILE} in ${process.cwd()}, and no CLOUDFLARE_API_TOKEN in the environment. Create ` +
-        `${ENV_FILE} with CLOUDFLARE_API_TOKEN, a read-only account token, and CLOUDFLARE_ACCOUNT_ID, ` +
-        `and make sure git ignores it.`
+      `no ${ENV_FILE} in ${process.cwd()}, and no CLOUDFLARE_API_TOKEN in the environment. Run ` +
+        `init to write an empty ${ENV_FILE}, and fill in a read-only account token and the account id.`
     );
   if (missing.length > 0) die(`no ${ENV_FILE} here, and ${missing.join(" and ")} is missing from the environment`);
   console.error(`cf: credentials from the environment, as there is no ${ENV_FILE} here`);
@@ -114,6 +116,69 @@ function checked(env, source) {
     if (/[\s\p{Cc}]/u.test(env[key])) die(`${key} from ${source} holds whitespace or a control character`);
   return { token: env.CLOUDFLARE_API_TOKEN, accountId: env.CLOUDFLARE_ACCOUNT_ID };
 }
+
+/**
+ * What `init` writes. The values are left empty: a person pastes them in, so the token is never
+ * an argument here and never typed into a session.
+ */
+const ENV_TEMPLATE = `# Cloudflare API credentials for the cloudflare-inspect skill's script. Fill in both
+# values, then run its \`verify\` command. Never commit this file, and never paste the token
+# into a chat.
+#
+# Not in .env: these authenticate you to the Cloudflare API, not a Worker to anything. In a
+# file of their own the token is never loaded into a Worker's env, never uploaded by
+# \`wrangler secret\`, and never overrides your deploy auth.
+
+# An account API token with read access to what the commands read. The skill's SKILL.md,
+# under "Where the token comes from", lists it.
+CLOUDFLARE_API_TOKEN=
+
+# The account's id: the hex string in a dashboard URL, or \`npx wrangler whoami\`.
+CLOUDFLARE_ACCOUNT_ID=
+`;
+
+/**
+ * Whether git ignores `.cf.env` here, or `"outside"` when here is positively not a checkout,
+ * where there is nothing to commit it to. Anything git cannot answer is refused rather than
+ * taken as outside: a broken config or a missing git fails the same way leaving a checkout does,
+ * and a guard that read those as outside would let a token be written where git would commit it.
+ * Git's messages are pinned to English, since one of them is matched.
+ */
+function gitIgnoresEnvFile() {
+  const run = (args) => spawnSync("git", args, { encoding: "utf8", env: { ...process.env, LC_ALL: "C" } });
+  const unknown = (why) => die(`could not tell whether git ignores ${ENV_FILE} here, so init wrote nothing: ${why}`);
+  const where = run(["rev-parse", "--is-inside-work-tree"]);
+  if (where.error || where.status === null) return unknown(where.error?.message ?? "git did not run");
+  if (where.status !== 0)
+    return /not a git repository/.test(where.stderr) ? "outside" : unknown(where.stderr.trim());
+  if (where.stdout.trim() !== "true") return unknown("this is not a checkout's work tree");
+  // A tracked file is never ignored, whatever .gitignore says.
+  const check = run(["check-ignore", "-q", ENV_FILE]);
+  if (check.status === 0 || check.status === 1) return check.status === 0;
+  return unknown(check.error?.message ?? check.stderr.trim());
+}
+
+/**
+ * `init` refuses a `.cf.env` that is already there, which it would have to read or replace,
+ * and a checkout whose git does not ignore the file, which is how a token gets committed.
+ */
+function init() {
+  const exists = () => die(`${ENV_FILE} is already here, and init never reads or replaces it`);
+  if (fs.existsSync(ENV_FILE)) exists();
+  if (gitIgnoresEnvFile() === false)
+    die(`git does not ignore ${ENV_FILE} here: list it in .gitignore, untrack it if git tracks it, then run init again`);
+  try {
+    fs.writeFileSync(ENV_FILE, ENV_TEMPLATE, { mode: 0o600, flag: "wx" });
+  } catch (err) {
+    if (err?.code === "EEXIST") exists();
+    die(`could not write ${ENV_FILE}: ${err?.message ?? String(err)}`);
+  }
+  console.error(`cf: wrote ${ENV_FILE} in ${process.cwd()}. Fill in both values, then run verify.`);
+  process.exit(0);
+}
+
+// `init` is how the file comes to exist, so it runs before anything reads one.
+if (argv[0] === "init") init();
 
 const { token, accountId } = credentials();
 

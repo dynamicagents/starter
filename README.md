@@ -493,7 +493,8 @@ domain. To deploy yours the same way, create the environment, then name your rep
 ## Looking at a running deployment
 
 ```bash
-cp .cf.env.example .cf.env    # an account-scoped API token + your account id
+npm run cf -- init            # an empty .cf.env: paste in a read-only token + account id
+npm run cf -- verify
 npm run cf -- logs --since 2h --level error
 npm run cf -- ai --since 2h
 npm run cf -- ai --task <taskId> --all
@@ -509,10 +510,8 @@ what each source can and cannot prove. `npm run cf -- help` lists the commands, 
 anything they do not cover goes through as a raw request, such as
 `npm run cf -- GET workers/scripts`.
 
-The credentials go in `.cf.env`, not `.env`, because they are not bindings: they
-authenticate **you** to the Cloudflare API, not the Worker to anything. Keeping them in
-their own file also keeps the token off wrangler's dotenv path, so it is never loaded into
-the Worker's env or uploaded as a secret.
+`init` writes `.cf.env` only where git ignores it, and the file it writes says why the
+token is kept out of `.env`.
 
 A fix to the script goes to dev-skills, never into `.agents/skills/`: the next
 `npx skills update` overwrites the installed copy.

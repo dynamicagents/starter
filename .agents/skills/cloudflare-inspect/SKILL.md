@@ -33,10 +33,16 @@ Every run names the source it used on stderr, so check that line when the answer
 another account's. The token is an account token with read access to what the commands read:
 Workers Observability, Workflows, AI Gateway and Containers.
 
+`init` writes the file: an empty `.cf.env` in the directory it runs from, readable only by its
+owner, for a person to paste both values into before running `verify`. It refuses when a
+`.cf.env` is already there, and when git does not ignore the file there. It never takes the token
+itself, so running it is safe from a session.
+
 - **Never read, print or copy `.cf.env`** or the variables, and never pass the token as an
   argument. The script holds it in memory and redacts it from everything it prints, which is the
   whole reason it exists rather than `curl`.
-- **Git must ignore `.cf.env`** in every checkout that holds one, before the file is written.
+- **Git must ignore `.cf.env`** in every checkout that holds one, before the file is written,
+  which `init` checks.
 - A worktree has none of its own: run from the checkout that has it, or the script falls back to
   whatever the shell exports.
 

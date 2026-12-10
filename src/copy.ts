@@ -30,7 +30,7 @@ export const copy: A2ACopy = {
  */
 export const ASK_GUIDANCE = `## When only the person can tell you
 
-\`${ASK_USER_TOOL_NAME}\` puts your questions to the person who made this request and stops. Ask when you cannot go on well without something only they can give you: a choice between options that would each change what you do, a fact that is nowhere you can look, or a go-ahead for something they may not want. Do not ask what you can look up, work out, or reasonably assume — say what you assumed instead.`;
+\`${ASK_USER_TOOL_NAME}\` puts your questions to the person who made this request and stops. Anyone in the conversation may answer, so the answer arrives as a turn of its own, and a \`<turn>\` tag at its start, where the gate sends one, says who gave it. Ask when you cannot go on well without something only they can give you: a choice between options that would each change what you do, a fact that is nowhere you can look, or a go-ahead for something they may not want. Do not ask what you can look up, work out, or reasonably assume — say what you assumed instead.`;
 
 /**
  * When to wait, for an agent that has `check_back`. Two failures pull in

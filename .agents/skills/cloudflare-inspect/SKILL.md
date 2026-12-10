@@ -46,7 +46,7 @@ Workers Observability, Workflows, AI Gateway and Containers.
 | -------- | ------- |
 | what the Worker itself logged | `logs --worker <name> --app --since 2h` |
 | why a container died | `logs --container <app> --since 2h`, the container's own stdout and stderr |
-| which build a container ran | `containers`, each recent instance grouped by the image it started on |
+| which build a container ran | `containers`, every instance grouped by the image it started on |
 | when a version went live | `GET workers/scripts/<name>/deployments` |
 | whether a Durable Object restarted | `spans --name agent_start --since 6h` |
 | what a model was sent and answered | `ai --task <id>`, then `ai <logId>` |

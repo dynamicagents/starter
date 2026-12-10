@@ -51,7 +51,7 @@ directory, or from the environment when there is no ${ENV_FILE}.
   ai <logId> [--full] [--max N]          one call: its prompt and its reply
   fields [--worker <name>]               the log fields a query can filter on
   containers [name] [--json|--raw]       container applications: the image each
-                                         recent instance started on
+                                         instance started on
   wf                                     the account's workflows
   wf <name>                              a workflow's recent instances
   wf <name> <taskId> [--json]            one task's instance, step by step
@@ -90,7 +90,7 @@ function credentials() {
     const env = parseEnv(text);
     for (const key of KEYS) if (!env[key]) die(`${key} is missing from ${ENV_FILE}`);
     console.error(`cf: credentials from ${ENV_FILE}`);
-    return { token: env.CLOUDFLARE_API_TOKEN, accountId: env.CLOUDFLARE_ACCOUNT_ID };
+    return checked(env, ENV_FILE);
   }
   const missing = KEYS.filter((key) => !process.env[key]);
   if (missing.length === KEYS.length)
@@ -101,7 +101,18 @@ function credentials() {
     );
   if (missing.length > 0) die(`no ${ENV_FILE} here, and ${missing.join(" and ")} is missing from the environment`);
   console.error(`cf: credentials from the environment, as there is no ${ENV_FILE} here`);
-  return { token: process.env.CLOUDFLARE_API_TOKEN, accountId: process.env.CLOUDFLARE_ACCOUNT_ID };
+  return checked(process.env, "the environment");
+}
+
+/**
+ * A token or account id with whitespace or a control character in it is refused here, naming
+ * neither. `fetch` rejects such a header with an error that quotes the whole value, the token
+ * included, and that error would otherwise be printed before anything could redact it.
+ */
+function checked(env, source) {
+  for (const key of KEYS)
+    if (/[\s\p{Cc}]/u.test(env[key])) die(`${key} from ${source} holds whitespace or a control character`);
+  return { token: env.CLOUDFLARE_API_TOKEN, accountId: env.CLOUDFLARE_ACCOUNT_ID };
 }
 
 const { token, accountId } = credentials();
@@ -165,10 +176,18 @@ async function request(method, apiPath, { query = [], body } = {}) {
   const payload = body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body);
   if (payload !== undefined) headers["Content-Type"] = "application/json";
   console.error(`→ ${method} ${redact(url.pathname + url.search)}`);
-  const res = await fetch(url, { method, headers, body: payload });
-  // Redacted here, before anything parses or shortens it: a token cut by a display limit leaves
-  // a prefix that redacting the printed line would no longer find.
-  const text = redact(await res.text());
+  // A request that fails before an answer, a refused header or a dropped connection, is
+  // reported redacted: its error can quote what was sent.
+  let res;
+  let text;
+  try {
+    res = await fetch(url, { method, headers, body: payload });
+    // Redacted here, before anything parses or shortens it: a token cut by a display limit
+    // leaves a prefix that redacting the printed line would no longer find.
+    text = redact(await res.text());
+  } catch (err) {
+    die(`${method} ${redact(url.pathname)} failed: ${redact(err?.message ?? err)}`);
+  }
   console.error(`← ${res.status} ${res.statusText}`);
   return { res, text };
 }
@@ -567,6 +586,67 @@ function responsesReply(text) {
 }
 
 /**
+ * A streamed Chat Completions reply, put back together as one message per choice. AI Gateway has
+ * logged a Workers AI one as a JSON object whose `choices` are the stream's chunks, each a `delta`
+ * carrying its choice's `index` (measured); a log holding the SSE itself, a `data:` line per
+ * chunk, reads the same way. A tool call arrives in pieces keyed by its own `index`.
+ *
+ * Every joined string is redacted again: the body was redacted as it arrived, but a token split
+ * across two deltas was in neither, and a display limit could cut it before `out` sees it whole.
+ */
+function chatStreamReply(text, json) {
+  const chunks = Array.isArray(json?.choices)
+    ? json.choices
+    : String(text)
+        .split("\n")
+        .filter((line) => line.startsWith("data: "))
+        .flatMap((line) => parseJson(line.slice("data: ".length))?.choices ?? []);
+  const deltas = chunks.filter((c) => c?.delta);
+  if (deltas.length === 0) return null;
+  const choices = [];
+  for (const { index, delta, finish_reason } of deltas) {
+    const choice = (choices[index ?? 0] ??= {
+      index: index ?? 0,
+      message: { role: "assistant", content: "", reasoning_content: "" },
+      calls: [],
+      finish_reason: null
+    });
+    choice.message.content += delta.content ?? "";
+    choice.message.reasoning_content += delta.reasoning_content ?? delta.reasoning ?? "";
+    for (const piece of delta.tool_calls ?? []) {
+      const call = (choice.calls[piece.index ?? choice.calls.length] ??= {
+        id: piece.id,
+        type: "function",
+        function: { name: "", arguments: "" }
+      });
+      call.id ??= piece.id;
+      call.function.name += piece.function?.name ?? "";
+      call.function.arguments += piece.function?.arguments ?? "";
+    }
+    choice.finish_reason = finish_reason ?? choice.finish_reason;
+  }
+  return {
+    choices: choices.filter(Boolean).map(({ index, message, calls, finish_reason }) => {
+      message.content = redact(message.content);
+      message.reasoning_content = redact(message.reasoning_content);
+      if (!message.reasoning_content) delete message.reasoning_content;
+      for (const call of calls.filter(Boolean)) {
+        call.function.name = redact(call.function.name);
+        call.function.arguments = redact(call.function.arguments);
+        (message.tool_calls ??= []).push(call);
+      }
+      return { index, message, finish_reason };
+    })
+  };
+}
+
+/** A logged reply in whichever shape it was stored, or null when none of them reads it. */
+const decodedReply = (text) => {
+  const json = parseJson(text);
+  return chatStreamReply(text, json) ?? json ?? responsesReply(text);
+};
+
+/**
  * `wf` with no name lists the workflows the account has deployed, which is the authority: a
  * list written here would be a copy of a `wrangler.jsonc` that nothing checks. agents-core
  * names a task's Workflow instance by the task's id.
@@ -625,9 +705,10 @@ async function cmdWf(args) {
   }
 }
 
-// The `ai` flags that match an AI Gateway metadata key agents-core stamps on every model call:
-// `gatewayLogFields` in `@dynamicagents/agents-core/model`.
-const AI_METADATA_FLAGS = ["task", "agent", "phase", "subagent"];
+// Each `ai` flag that selects by an AI Gateway metadata key agents-core stamps on every model
+// call, and that key: `gatewayLogFields` in `@dynamicagents/agents-core/model`.
+const AI_METADATA_KEYS = { task: "taskId", agent: "agent", phase: "phase", subagent: "subAgent" };
+const AI_METADATA_FLAGS = Object.keys(AI_METADATA_KEYS);
 
 // Past this many matches `--all` refuses rather than paging for minutes.
 const AI_ALL_MAX = 2000;
@@ -638,10 +719,11 @@ const AI_ALL_MAX = 2000;
  * accepted and silently ignored, and the whole unfiltered set comes back, so a filter that
  * stops being applied looks like a match rather than an error. Filters AND together, on the row.
  *
- * `metadata.value` matches a value under any key, which is why the metadata flags need no key
- * filter beside them: an agent's name, a phase, a task id and a sub-agent class do not collide.
- * Metadata values compare as strings: `"0"` matches a stored `0`, and the number `0` matches
- * nothing.
+ * `metadata.value` matches a value under any key, and the API has no filter that names the key
+ * beside it (`metadata.<key>` is refused; `metadata.key` matches a key on its own, not the pair).
+ * So a metadata flag narrows the set on the server, and {@link boundToKeys} drops the rows whose
+ * value sat under another key. Metadata values compare as strings: `"0"` matches a stored `0`,
+ * and the number `0` matches nothing.
  */
 function aiFilters(flags) {
   const filters = [];
@@ -653,6 +735,10 @@ function aiFilters(flags) {
   if (flags.event) filters.push({ key: "event_id", operator: "eq", value: [flags.event] });
   return filters;
 }
+
+/** Whether every metadata flag given matched its own key on this call, not merely some key. */
+const boundToKeys = (flags) => (log) =>
+  AI_METADATA_FLAGS.every((flag) => !flags[flag] || String(log.metadata?.[AI_METADATA_KEYS[flag]]) === String(flags[flag]));
 
 /**
  * The event id a caller named, or nothing. AI Gateway fills `event_id` with a random UUID for a
@@ -713,25 +799,44 @@ async function cmdAi(args) {
   };
 
   const first = await page(1);
-  if ((flags.json || flags.raw) && !flags.all) return void printBody(first, { raw: flags.raw });
-
   const json = parseJson(first);
+  if (flags.raw && !flags.all) return void printBody(first, { raw: true });
+  // `--json` is the API's body with the calls whose value sat under another key taken out, so
+  // it answers what the digest answers; `--raw` keeps them.
+  if (flags.json && !flags.all)
+    return void (Array.isArray(json?.result)
+      ? out(JSON.stringify({ ...json, result: json.result.filter(boundToKeys(flags)) }, null, 2))
+      : printBody(first));
+
   // The count of calls matching the filters, not of everything stored, which is the number
   // worth printing.
   const total = json?.result_info?.total_count;
-  const logs = json?.result ?? [];
-  if (flags.all && total != null && total > logs.length) {
+  const read = json?.result ?? [];
+  if (flags.all && total != null && total > read.length) {
     if (total > AI_ALL_MAX) die(`--all would page through ${total} calls; narrow it (max ${AI_ALL_MAX})`);
-    const seen = new Set(logs.map((l) => l.id));
-    for (let n = 2; logs.length < total; n++) {
+    const seen = new Set(read.map((l) => l.id));
+    for (let n = 2; read.length < total; n++) {
       const more = (parseJson(await page(n))?.result ?? []).filter((l) => !seen.has(l.id));
       if (more.length === 0) break;
       for (const l of more) seen.add(l.id);
-      logs.push(...more);
+      read.push(...more);
     }
   }
+  const logs = read.filter(boundToKeys(flags));
+  const misbound = read.length - logs.length;
+  const misboundNote = () =>
+    misbound > 0 &&
+    out(
+      `\n⚠ left out ${plural(misbound, "call")} whose value sat under another metadata key. The API cannot tie a value to its key, so its count of ${total ?? "?"} includes them.`
+    );
   if (flags.all && flags.json) return void out(JSON.stringify(logs, null, 2));
-  if (logs.length === 0) return void out("no AI Gateway calls match");
+  // `total` is authoritative, so what is missing is said rather than guessed from a page's length.
+  const unread = total != null && total > read.length;
+  const narrower = `Pass --all, raise --limit (max ${AI_MAX_LIMIT}) or narrow --since.`;
+  if (logs.length === 0) {
+    out(unread ? `no match in the ${read.length} calls read, and ${total - read.length} were not read. ${narrower}` : "no AI Gateway calls match");
+    return void misboundNote();
+  }
 
   let cost = 0;
   let tokensIn = 0;
@@ -765,12 +870,9 @@ async function cmdAi(args) {
       `${clock(Date.parse(l.created_at))}  ${l.id}  ${(l.model ?? "?").padEnd(24)} ${io} ${c} ${`${l.duration ?? "?"}ms`.padEnd(8)} ${st.padEnd(6)} ${where}`.trimEnd()
     );
   }
-  // `total` is authoritative, so this says what is missing rather than guessing from a page's
-  // length, and the totals above cover only the rows shown, which is what `--all` is for.
-  if (total != null && total > logs.length)
-    out(
-      `\n⚠ showing ${logs.length} of ${total}, and the totals cover only those. Pass --all, raise --limit (max ${AI_MAX_LIMIT}) or narrow --since.`
-    );
+  // The totals above cover only the rows shown, which is what `--all` is for.
+  if (unread) out(`\n⚠ showing ${logs.length} of ${total}, and the totals cover only those. ${narrower}`);
+  misboundNote();
 }
 
 async function cmdAiDetail(gw, id, flags) {
@@ -793,8 +895,8 @@ async function cmdAiDetail(gw, id, flags) {
       JSON.stringify(
         {
           meta: parseJson(meta.text)?.result ?? parseJson(meta.text),
-          request: parseJson(reqR.text),
-          response: parseJson(resR.text) ?? responsesReply(resR.text)
+          request: parseJson(reqR.text) ?? reqR.text,
+          response: decodedReply(resR.text) ?? resR.text
         },
         null,
         2
@@ -805,8 +907,9 @@ async function cmdAiDetail(gw, id, flags) {
 
   const max = flags.full ? Infinity : Number(flags.max ?? 1500);
   const m = parseJson(meta.text)?.result ?? {};
-  const reqBody = parseJson(reqR.text) ?? {};
-  const resBody = parseJson(resR.text) ?? responsesReply(resR.text) ?? {};
+  // A body no decoder reads prints as the text it is, never as an empty object.
+  const reqBody = parseJson(reqR.text);
+  const resBody = decodedReply(resR.text);
   const rule = "─".repeat(60);
   const st = m.success ? (m.cached ? "cached" : "ok") : "FAIL";
   out(
@@ -816,8 +919,8 @@ async function cmdAiDetail(gw, id, flags) {
     out([namedEventId(m) && `event: ${namedEventId(m)}`, m.metadata && JSON.stringify(m.metadata)].filter(Boolean).join(" · "));
 
   out(rule);
-  const msgs = reqBody.messages;
-  const items = reqBody.input;
+  const msgs = reqBody?.messages;
+  const items = reqBody?.input;
   if (Array.isArray(msgs)) {
     out(`▶ REQUEST: ${plural(msgs.length, "message")}`);
     for (const msg of msgs) {
@@ -839,21 +942,22 @@ async function cmdAiDetail(gw, id, flags) {
     }
   } else {
     out("▶ REQUEST");
-    out(truncate(JSON.stringify(reqBody, null, 2), max));
+    out(truncate(reqBody ? JSON.stringify(reqBody, null, 2) : reqR.text, max));
   }
 
   out(`\n${rule}`);
-  const choice = resBody.choices?.[0];
+  const choice = resBody?.choices?.[0];
   const reply = choice?.message;
   if (reply) {
-    out(`◀ REPLY: finish ${choice.finish_reason ?? "?"}`);
+    const others = resBody.choices.length - 1;
+    out(`◀ REPLY: finish ${choice.finish_reason ?? "?"}${others > 0 ? ` · the first of ${others + 1} choices, --json has all` : ""}`);
     out("");
     out(truncate(messageText(reply), max));
     if (reply.reasoning_content) {
       out("\n  reasoning:");
       out(`  ${truncate(reply.reasoning_content, max).replace(/\n/g, "\n  ")}`);
     }
-  } else if (Array.isArray(resBody.output)) {
+  } else if (Array.isArray(resBody?.output)) {
     const reasoning = resBody.usage?.output_tokens_details?.reasoning_tokens;
     out(`◀ REPLY: status ${resBody.status ?? "?"}${reasoning != null ? ` · ${reasoning} reasoning tok` : ""}`);
     for (const item of resBody.output) {
@@ -863,7 +967,7 @@ async function cmdAiDetail(gw, id, flags) {
     }
   } else {
     out("◀ REPLY");
-    out(truncate(JSON.stringify(resBody, null, 2), max));
+    out(truncate(resBody ? JSON.stringify(resBody, null, 2) : resR.text, max));
   }
 }
 
@@ -896,26 +1000,42 @@ async function cmdContainers(args) {
 
   const { apps: all, text } = await listContainerApps();
   const apps = all.filter((a) => !name || String(a.name ?? "").includes(name));
-  // One request per application: the API has no bulk instances endpoint.
+  // Requests per application: the API has no bulk instances endpoint, and an application's
+  // instances come a page at a time. The next page is asked for by `page_token`, holding
+  // `result_info.next_page_token` (a `next_page_token` parameter is ignored: measured).
   const fetched = [];
   for (const app of apps) {
-    const r = await request("GET", acct(`containers/applications/${app.id}/instances`));
-    fetched.push({ app, ok: r.res.ok, text: r.text });
+    const f = { app, ok: true, texts: [], instances: [] };
+    for (let token; ; ) {
+      const query = token ? [["page_token", token]] : [];
+      const r = await request("GET", acct(`containers/applications/${app.id}/instances`), { query });
+      f.texts.push(r.text);
+      if (!r.res.ok) {
+        f.ok = false;
+        f.error = parseJson(r.text) ?? r.text;
+        break;
+      }
+      const page = parseJson(r.text);
+      f.instances.push(...(page?.result?.instances ?? []));
+      const next = page?.result_info?.next_page_token;
+      if (!next || next === token) break;
+      token = next;
+    }
+    fetched.push(f);
   }
 
   if (flags.raw) {
     out(text);
-    for (const f of fetched) out(`\n${"─".repeat(60)}\n${f.text}`);
+    for (const f of fetched) for (const t of f.texts) out(`\n${"─".repeat(60)}\n${t}`);
     return;
   }
-  const instancesOf = (f) => parseJson(f.text)?.result?.instances ?? [];
   if (flags.json) {
     out(
       JSON.stringify(
         fetched.map((f) => ({
           application: f.app,
-          instances: f.ok ? instancesOf(f) : null,
-          instances_error: f.ok ? undefined : (parseJson(f.text) ?? f.text)
+          instances: f.ok ? f.instances : null,
+          instances_error: f.ok ? undefined : f.error
         })),
         null,
         2
@@ -933,7 +1053,7 @@ async function cmdContainers(args) {
       out("");
       continue;
     }
-    const instances = [...instancesOf(f)].sort((a, b) => String(b.started_at).localeCompare(String(a.started_at)));
+    const instances = [...f.instances].sort((a, b) => String(b.started_at).localeCompare(String(a.started_at)));
     if (instances.length === 0) {
       out("  no instances");
       out("");
@@ -960,8 +1080,6 @@ async function cmdContainers(args) {
           (repo === newest ? "" : `  (${repo})`)
       );
     }
-    if (parseJson(f.text)?.result_info?.next_page_token)
-      out("  older instances are on further pages: --json, or the raw instances endpoint, reads them");
     out("");
   }
 }

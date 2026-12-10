@@ -26,7 +26,7 @@
     "verify:container-env": "node scripts/verify-container-env.mjs",
     "verify:references": "devkit-verify-references",
     "link:local": "devkit-link-local",
-    "cf": "node scripts/cf.mjs",
+    "cf": "node .agents/skills/cloudflare-inspect/scripts/cf.mjs",
     "prepare": "husky"
   },
   "dependencies": {

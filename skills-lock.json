@@ -1,5 +1,12 @@
 {
   "skills": {
+    "cloudflare-inspect": {
+      "commit": "8a40a941b1a4df2ed07f70da4c0e94594f15a3de",
+      "computedHash": "b480c9e82e805f64950a85e30293a9f21ba0392d26a3e9bd6d886c84cdbfd6f6",
+      "skillPath": "skills/cloudflare-inspect/SKILL.md",
+      "source": "dynamicagents/dev-skills",
+      "sourceType": "github"
+    },
     "pull-requests": {
       "commit": "c24ba66e7aca32c1c10d1fb3076bb1b8f8fc86db",
       "computedHash": "6a7e577e7a8d61e419c036241d5a0cae049583ae0742e37c3d4c832ef953075e",

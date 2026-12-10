@@ -79,8 +79,8 @@ web_modules/
 .env
 .env.*
 
-# Cloudflare API credentials for scripts/cf.mjs (kept out of wrangler's dotenv
-# auto-load path so it never overrides deploy auth)
+# Cloudflare API credentials for `npm run cf`, the cloudflare-inspect skill's script
+# (kept out of wrangler's dotenv auto-load path so it never overrides deploy auth)
 .cf.env
 
 # parcel-bundler cache (https://parceljs.org/)

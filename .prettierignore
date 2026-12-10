@@ -14,6 +14,6 @@ wrangler.test.json
 CLAUDE.md
 .claude/
 
-# Skills installed from dynamicagents/dev-skills (see skills-lock.json). They keep
-# their source's formatting, and `npx skills update` overwrites any edit here.
+# Skills installed by `npx skills` (see skills-lock.json). They keep their
+# source's formatting, and `npx skills update` overwrites any edit here.
 .agents/

@@ -239,6 +239,38 @@ with the dependency bump that caused it — never to make a build pass.
 
 ---
 
+## Skills
+
+Skills live in `.agents/skills/`, and `.claude/skills/` holds a relative link to
+each, which is where Claude Code looks. Both are committed, so a clone carries its
+skills, and `skills-lock.json` records where each installed skill came from:
+
+- **`pull-requests` and `cloudflare-inspect`** are authored in
+  [`dynamicagents/dev-skills`](https://github.com/dynamicagents/dev-skills). Change
+  one there, never here: the next update overwrites this copy.
+- **The platform skills**, `agents-sdk`, `ai-sdk`, `cloudflare`, `durable-objects`,
+  `sandbox-next`, `workers-best-practices` and `wrangler`, come from Cloudflare's
+  and Vercel's own repositories, the same set `dev-agents` installs. Reach for them
+  before answering from memory about bindings, limits, compatibility dates, or
+  Durable Object and Workflow rules, which go stale fast.
+
+`sandbox-next` describes the `@cloudflare/sandbox` 1.x API this Worker and its
+image run, but its routing table still calls that line a preview and sends an
+agent to `sandbox-stable` whenever the dependency is not spelled `@next`. Ignore
+that redirect until upstream catches up.
+
+A skill is installed for both agents, so the CLI writes it once into
+`.agents/skills/` and links it from `.claude/skills/`. A dependency round runs the
+check and the update, with the refreshed copies and `skills-lock.json` in its PR:
+
+```bash
+DISABLE_TELEMETRY=1 npx skills add <owner/repo> --skill <name> -a universal claude-code -y
+DISABLE_TELEMETRY=1 npx skills check           # exits 1 when an installed skill has an update
+DISABLE_TELEMETRY=1 npx skills update -p -y    # refresh the copies and skills-lock.json
+```
+
+---
+
 ## Copilot reviews a pull request once
 
 Opening a pull request ready for review gets it one Copilot review, requested

@@ -499,39 +499,23 @@ npm run cf -- ai --since 2h
 npm run cf -- ai --task <taskId> --all
 ```
 
-[`scripts/cf.mjs`](scripts/cf.mjs) is a small Cloudflare API proxy for the questions a
-deploy actually raises: what did it log, and what did the model get asked. Each subcommand
-prints a digest rather than the raw envelope — `logs` a level-tallied timeline, `ai <logId>`
-the prompt and reply as text — with `--json` or `--raw` when you want the body. Every model
-call is tagged with its agent, its task and its phase (`turn`, `subagent` or
-`compaction`), so `ai --task` gathers one task's calls across the agent and its
-sub-agents.
-
-A container's own stdout and stderr are not in the Worker's logs, which record only that
-it exited. `logs --container <app>` reads them — `npm run cf -- containers` lists the
-application names — and that is where a container that dies says why.
-
-`spans` reads the Worker's traces, which neither log shows: each turn's model calls and
-tool calls with their durations, and each Durable Object's lifecycle. An agent object's
-`agent_start` marks a new instance, and most are ordinary — after an idle eviction or a
-deploy. One that lands while the same object's earlier `alarm` or `chat_turn` is still
-open (`spans --object <id> --name alarm`) is the platform replacing a live instance
-mid-turn: the old one's next storage call then fails with "this Durable Object instance is
-no longer active".
+`npm run cf` is the [`cloudflare-inspect`](.agents/skills/cloudflare-inspect/SKILL.md)
+skill's script, installed from
+[`dynamicagents/dev-skills`](https://github.com/dynamicagents/dev-skills) like
+`pull-requests`. It answers the questions a deploy raises: what the Worker logged, why a
+container died and which image it ran, whether a Durable Object restarted, what a model was
+asked, and where a task's Workflow stands. The skill says which command answers which, and
+what each source can and cannot prove. `npm run cf -- help` lists the commands, and
+anything they do not cover goes through as a raw request, such as
+`npm run cf -- GET workers/scripts`.
 
 The credentials go in `.cf.env`, not `.env`, because they are not bindings: they
 authenticate **you** to the Cloudflare API, not the Worker to anything. Keeping them in
 their own file also keeps the token off wrangler's dotenv path, so it is never loaded into
-the Worker's env or uploaded as a secret. The script reads the file itself and holds the
-token in memory — it never becomes an argv, so it stays out of your shell history and out
-of an agent's context, and it is redacted from the output as a safety net.
+the Worker's env or uploaded as a secret.
 
-Anything the subcommands don't cover falls through to a raw request:
-
-```bash
-npm run cf -- GET workers/scripts
-npm run cf -- help
-```
+A fix to the script goes to dev-skills, never into `.agents/skills/`: the next
+`npx skills update` overwrites the installed copy.
 
 ---
 
